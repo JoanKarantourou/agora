@@ -7,12 +7,14 @@ Runs every golden-set question through the same pipeline as POST /ask (search + 
 - every answer: a citation check (no LLM) that each cited [n] is one of the retrieved passages;
 - every claim that carries a citation: the judge, shown only that cited passage, decides whether it
   supports the claim; citation accuracy = correct citations / citations.
-Prints a summary, saves full results to evals/results/faithfulness_<date>.json, and writes
-evals/results/judge_review_<date>.md with 5 random citation verdicts for a person to check.
+Prints a summary, saves full results to evals/results/faithfulness_<retrieval>_<date>.json, and
+writes evals/results/judge_review_<retrieval>_<date>.md with 5 random citation verdicts for a person
+to check. --retrieval picks the search: hybrid (the /ask default) or vector.
 
 Caveat: the judge is the same model that wrote the answers, so it may go easy on its own mistakes.
 """
 
+import argparse
 import json
 import random
 import sys
@@ -27,17 +29,19 @@ from ollama import Client  # noqa: E402
 
 from app.config import get_ollama_keep_alive, get_ollama_model, get_ollama_url  # noqa: E402
 from app.embeddings import Embedder  # noqa: E402
-from app.main import answer_question  # noqa: E402
+from app.hybrid_search import hybrid_search  # noqa: E402
+from app.main import Search, answer_question  # noqa: E402
 from app.rag.citations import CITATION, cited_numbers  # noqa: E402
 from app.rag.llm import OllamaLLM  # noqa: E402
 from app.rag.prompt import NOT_FOUND, format_passage  # noqa: E402
-from app.search import SearchHit  # noqa: E402
+from app.search import SearchHit, search_chunks  # noqa: E402
 
 GOLDEN_SET = ROOT / "evals" / "golden_set.jsonl"
 RESULTS_DIR = ROOT / "evals" / "results"
 TYPES = ["quote", "paraphrase", "concept"]
 WORST = 5
 REVIEW_SAMPLE = 5
+RETRIEVERS: dict[str, Search] = {"hybrid": hybrid_search, "vector": search_chunks}
 
 CLAIMS_JUDGE = """You check whether an ANSWER is supported by numbered source PASSAGES.
 
@@ -172,8 +176,10 @@ def check_claim_citations(
     return checks
 
 
-def evaluate(entry: dict, embedder: Embedder, llm: OllamaLLM, judge: Judge) -> dict:
-    result = answer_question(entry["question"], embedder, llm)
+def evaluate(
+    entry: dict, embedder: Embedder, llm: OllamaLLM, judge: Judge, search: Search
+) -> dict:
+    result = answer_question(entry["question"], embedder, llm, search)
     record = {
         "id": entry["id"],
         "type": entry["type"],
@@ -211,12 +217,16 @@ def rate(values: list[bool]) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--retrieval", choices=RETRIEVERS, default="hybrid")
+    retrieval = parser.parse_args().retrieval
+
     entries = [json.loads(line) for line in GOLDEN_SET.open(encoding="utf-8") if line.strip()]
     embedder, llm, judge = Embedder.load(), OllamaLLM(), Judge()
 
     records = []
     for entry in entries:
-        records.append(evaluate(entry, embedder, llm, judge))
+        records.append(evaluate(entry, embedder, llm, judge, RETRIEVERS[retrieval]))
         print(f"  {entry['id']} done", file=sys.stderr, flush=True)
 
     answerable = [r for r in records if r["type"] != "unanswerable"]
@@ -252,7 +262,8 @@ def main() -> None:
         "claims_without_citation": uncited_claims,
     }
 
-    print(f"Faithfulness, {len(records)} questions, judge {judge.model} at temperature 0\n")
+    print(f"Faithfulness ({retrieval} retrieval), {len(records)} questions, "
+          f"judge {judge.model} at temperature 0\n")
     print(f"Answer rate            {len(scored)}/{len(answerable)} = {summary['answer_rate']:.3f}   "
           f"(answerable questions actually answered; refused: "
           f"{', '.join(refused_answerable) or 'none'}; empty: {', '.join(empty_answerable) or 'none'})")
@@ -286,13 +297,14 @@ def main() -> None:
                 print(f"    UNSUPPORTED: {c['claim']}\n      judge: {c['reason']}")
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    out = RESULTS_DIR / f"faithfulness_{date.today().isoformat()}.json"
+    out = RESULTS_DIR / f"faithfulness_{retrieval}_{date.today().isoformat()}.json"
     out.write_text(
         json.dumps({
             "run_at": datetime.now().isoformat(timespec="seconds"),
             "answer_model": llm.model,
             "judge_model": judge.model,
             "judge_temperature": 0,
+            "retrieval": retrieval,
             "golden_set": GOLDEN_SET.relative_to(ROOT).as_posix(),
             "summary": summary,
             "questions": records,
@@ -302,12 +314,12 @@ def main() -> None:
     )
     print(f"\nSaved to {out.relative_to(ROOT).as_posix()}")
 
-    review = RESULTS_DIR / f"judge_review_{date.today().isoformat()}.md"
-    review.write_text(judge_review(citation_checks, records), encoding="utf-8", newline="\n")
+    review = RESULTS_DIR / f"judge_review_{retrieval}_{date.today().isoformat()}.md"
+    review.write_text(judge_review(citation_checks, records, out.name), encoding="utf-8", newline="\n")
     print(f"Wrote {review.relative_to(ROOT).as_posix()} for a hand check of the judge")
 
 
-def judge_review(checks: list[dict], records: list[dict]) -> str:
+def judge_review(checks: list[dict], records: list[dict], results_name: str) -> str:
     """Markdown with a few random citation verdicts and a blank line for a person's own verdict."""
     seed = date.today().isoformat()  # same day, same sample
     picked = random.Random(seed).sample(checks, min(REVIEW_SAMPLE, len(checks)))
@@ -317,7 +329,7 @@ def judge_review(checks: list[dict], records: list[dict]) -> str:
     parts = [
         f"# Judge review, {seed}\n",
         f"{len(picked)} citation verdicts picked at random (seed `{seed}`) from the "
-        f"{len(checks)} in `faithfulness_{seed}.json`. Each one asked the judge whether the cited "
+        f"{len(checks)} in `{results_name}`. Each one asked the judge whether the cited "
         "passage alone supports the claim. Read the passage, then write your own verdict "
         "(supported / not supported) under each.\n",
     ]

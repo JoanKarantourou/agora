@@ -73,7 +73,7 @@ def client(monkeypatch: pytest.MonkeyPatch):
         searched.append((question, k))
         return HITS
 
-    monkeypatch.setattr(main, "search_chunks", fake_search)
+    monkeypatch.setattr(main, "hybrid_search", fake_search)
     llm = FakeLLM("It is not worth living [1].")
     main.app.dependency_overrides[main.get_embedder] = lambda: None
     main.app.dependency_overrides[main.get_llm] = lambda: llm
@@ -130,7 +130,7 @@ def test_ask_stream_without_passages_says_not_found_and_skips_the_llm(
     client, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     http, llm, _ = client
-    monkeypatch.setattr(main, "search_chunks", lambda question, k, embedder: [])
+    monkeypatch.setattr(main, "hybrid_search", lambda question, k, embedder: [])
 
     events = parse_sse(http.post("/ask/stream", json={"question": "Capital of France?"}).text)
 
@@ -145,3 +145,17 @@ def test_ask_rejects_an_empty_question(client) -> None:
 
     assert http.post("/ask", json={"question": ""}).status_code == 422
     assert llm.calls == []
+
+
+def test_answer_question_uses_hybrid_search_unless_given_another(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(main, "hybrid_search", lambda q, k, e: calls.append("hybrid") or HITS)
+
+    def vector(question: str, k: int, embedder) -> list[SearchHit]:
+        calls.append("vector")
+        return HITS[:1]
+
+    llm = FakeLLM("It is not worth living [1].")
+    assert main.answer_question("Is death bad?", None, llm).hits == HITS
+    assert main.answer_question("Is death bad?", None, llm, search=vector).hits == HITS[:1]
+    assert calls == ["hybrid", "vector"]

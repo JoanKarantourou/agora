@@ -1,5 +1,5 @@
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Protocol
@@ -11,11 +11,15 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, Field
 
 from app.embeddings import Embedder
+from app.hybrid_search import hybrid_search
+from app.keyword_search import get_keyword_index
 from app.rag.llm import OllamaLLM
 from app.rag.prompt import NOT_FOUND, build_messages
 from app.search import SearchHit, search_chunks
 
 ASK_PASSAGES = 5
+# How /ask retrieves: hybrid_search by default; search_chunks (vector only) can be passed instead.
+Search = Callable[[str, int, Embedder], list[SearchHit]]
 CHAT_PAGE = Path(__file__).resolve().parent / "static" / "index.html"
 
 
@@ -30,6 +34,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Loaded once at startup; every request reuses them.
     app.state.embedder = Embedder.load()
     app.state.llm = OllamaLLM()
+    # Build the BM25 index now, so the first /ask doesn't pay for it.
+    get_keyword_index()
     yield
 
 
@@ -105,10 +111,16 @@ class Answered(BaseModel):
     timings: Timings
 
 
-def answer_question(question: str, embedder: Embedder, llm: ChatsWithLLM) -> Answered:
-    """The /ask pipeline: retrieve passages, then answer from them. Also used by the evals."""
+def answer_question(
+    question: str, embedder: Embedder, llm: ChatsWithLLM, search: Search | None = None
+) -> Answered:
+    """The /ask pipeline: retrieve passages, then answer from them. Also used by the evals.
+
+    search defaults to hybrid_search; pass search_chunks for vector-only retrieval.
+    """
+    search = search or hybrid_search  # looked up per call, so tests can patch hybrid_search
     start = time.perf_counter()
-    hits = search_chunks(question, ASK_PASSAGES, embedder)
+    hits = search(question, ASK_PASSAGES, embedder)
     search_ms = elapsed_ms(start)
 
     start = time.perf_counter()
@@ -141,7 +153,7 @@ async def ask_stream(
     """
     start = time.perf_counter()
     # Search is blocking (embedding + psycopg), so it runs in a worker thread.
-    hits = await run_in_threadpool(search_chunks, body.question, ASK_PASSAGES, embedder)
+    hits = await run_in_threadpool(hybrid_search, body.question, ASK_PASSAGES, embedder)
     search_ms = elapsed_ms(start)
     yield ServerSentEvent(event="sources", data=[s.model_dump() for s in to_sources(hits)])
 

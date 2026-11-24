@@ -151,7 +151,7 @@ function renderSources(container, sources, sourceIds, prefix) {
     item.id = id;
     item.append(el("summary", null, `[${s.n}] ${s.work}, ${s.section}`));
     item.append(el("p", null, s.text));
-    item.append(el("div", "score", `similarity ${s.score.toFixed(3)}`));
+    item.append(el("div", "score", `score ${s.score.toFixed(3)}`));
     list.append(item);
   }
   container.append(list);
