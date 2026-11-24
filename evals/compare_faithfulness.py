@@ -15,7 +15,7 @@ from pathlib import Path
 def load(path: str) -> dict:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     # Files from before the --retrieval flag existed were all vector runs.
-    data["label"] = data.get("retrieval", "vector")
+    data["label"] = data.get("label") or data.get("retrieval", "vector")
     data["by_id"] = {q["id"]: q for q in data["questions"]}
     return data
 
@@ -57,6 +57,8 @@ def main() -> None:
         print(f"  faithfulness {t:<10}{fmt(b['faithfulness_by_type'][t]):<12}"
               f"{fmt(a['faithfulness_by_type'][t]):<12}")
     print(f"{'answers scored':<24}{b['answers_scored']}/{n_answerable:<9}{a['answers_scored']}/{n_answerable}")
+    empties = [sum(q["is_empty"] for q in d["questions"]) for d in (before, after)]
+    print(f"{'empty answers':<24}{empties[0]:<12}{empties[1]:<12}")
     print(f"{'citations checked':<24}{b['citations_checked']:<12}{a['citations_checked']:<12}")
 
     print("\nTrap questions (unanswerable; should refuse):")

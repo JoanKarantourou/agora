@@ -11,7 +11,10 @@ SYSTEM_PROMPT = f"""You answer questions about philosophical texts using numbere
 
 Rules:
 - Answer ONLY from the numbered passages provided. Never use outside knowledge.
-- Cite every claim with the passage number, like [2].
+- Answer in full sentences that say what the passage says. Never reply with only a passage number,
+  even when the question asks where or in which passage something is said.
+- Cite every claim with its passage number in square brackets, placed at the end of the sentence
+  it supports, just before the full stop.
 - If the passages don't contain the answer, reply exactly: "{NOT_FOUND}"
 - Be concise."""
 

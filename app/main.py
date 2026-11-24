@@ -1,3 +1,4 @@
+import logging
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -13,11 +14,13 @@ from pydantic import BaseModel, Field
 from app.embeddings import Embedder
 from app.hybrid_search import hybrid_search
 from app.keyword_search import get_keyword_index
+from app.rag.citations import is_citations_only
 from app.rag.llm import OllamaLLM
 from app.rag.prompt import NOT_FOUND, build_messages
 from app.search import SearchHit, search_chunks
 
 ASK_PASSAGES = 5
+log = logging.getLogger(__name__)
 # How /ask retrieves: hybrid_search by default; search_chunks (vector only) can be passed instead.
 Search = Callable[[str, int, Embedder], list[SearchHit]]
 CHAT_PAGE = Path(__file__).resolve().parent / "static" / "index.html"
@@ -109,6 +112,7 @@ class Answered(BaseModel):
     hits: list[SearchHit]
     answer: str
     timings: Timings
+    empty_answer: bool = False  # the LLM replied with only citation markers; answer is NOT_FOUND
 
 
 def answer_question(
@@ -128,7 +132,14 @@ def answer_question(
     answer = llm.chat(build_messages(question, hits)) if hits else NOT_FOUND
     llm_ms = elapsed_ms(start) if hits else 0.0
 
-    return Answered(hits=hits, answer=answer, timings=Timings(search_ms=search_ms, llm_ms=llm_ms))
+    # An answer of just "[1]" says nothing a reader can check, so it counts as a refusal.
+    empty_answer = is_citations_only(answer)
+    if empty_answer:
+        log.warning("empty_answer: %r for question %r", answer, question)
+        answer = NOT_FOUND
+
+    return Answered(hits=hits, answer=answer, empty_answer=empty_answer,
+                    timings=Timings(search_ms=search_ms, llm_ms=llm_ms))
 
 
 @app.post("/ask")

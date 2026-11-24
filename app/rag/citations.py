@@ -6,6 +6,11 @@ import re
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 
+def is_citations_only(answer: str) -> bool:
+    """Nothing but citation markers and whitespace, e.g. an answer of just "[1]"."""
+    return not CITATION.sub(" ", answer).strip()
+
+
 def cited_numbers(answer: str) -> list[int]:
     """Every cited passage number, in order of first appearance."""
     seen: list[int] = []

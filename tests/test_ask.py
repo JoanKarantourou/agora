@@ -22,7 +22,8 @@ def test_prompt_numbers_and_labels_passages_and_states_the_rules() -> None:
     assert system["role"] == "system"
     for rule in [
         "Answer ONLY from the numbered passages provided. Never use outside knowledge.",
-        "Cite every claim with the passage number, like [2].",
+        "Answer in full sentences that say what the passage says. Never reply with only a passage number,",
+        "Cite every claim with its passage number in square brackets, placed at the end of the sentence",
         f'If the passages don\'t contain the answer, reply exactly: "{NOT_FOUND}"',
         "Be concise.",
     ]:
@@ -159,3 +160,26 @@ def test_answer_question_uses_hybrid_search_unless_given_another(monkeypatch: py
     assert main.answer_question("Is death bad?", None, llm).hits == HITS
     assert main.answer_question("Is death bad?", None, llm, search=vector).hits == HITS[:1]
     assert calls == ["hybrid", "vector"]
+
+
+@pytest.mark.parametrize("reply", ["[1]", " [5]\n", "[1] [2, 3]"])
+def test_a_citation_only_answer_becomes_a_refusal_and_is_logged(
+    reply: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(main, "hybrid_search", lambda q, k, e: HITS)
+
+    with caplog.at_level("WARNING", logger="app.main"):
+        result = main.answer_question("Where is the gadfly line?", None, FakeLLM(reply))
+
+    assert result.answer == NOT_FOUND
+    assert result.empty_answer is True
+    assert "empty_answer" in caplog.text
+
+
+def test_an_answer_with_text_is_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "hybrid_search", lambda q, k, e: HITS)
+
+    result = main.answer_question("Is death bad?", None, FakeLLM("It is not worth living [1]."))
+
+    assert result.answer == "It is not worth living [1]."
+    assert result.empty_answer is False

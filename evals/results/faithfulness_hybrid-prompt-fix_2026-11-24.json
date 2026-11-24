@@ -1,0 +1,1699 @@
+{
+  "run_at": "2026-11-24T09:54:40",
+  "answer_model": "qwen2.5:7b",
+  "judge_model": "qwen2.5:7b",
+  "judge_temperature": 0,
+  "retrieval": "hybrid",
+  "label": "hybrid-prompt-fix",
+  "golden_set": "evals/golden_set.jsonl",
+  "summary": {
+    "answer_rate": 0.8076923076923077,
+    "mean_faithfulness": 0.8888888888888888,
+    "faithfulness_by_type": {
+      "quote": 1.0,
+      "paraphrase": 0.8333333333333334,
+      "concept": 0.8095238095238095
+    },
+    "answers_scored": 21,
+    "answerable_refused": [
+      "q11",
+      "q16",
+      "q17",
+      "q18",
+      "q22"
+    ],
+    "answerable_empty": [],
+    "empty_answers": 0,
+    "refusal_rate_unanswerable": 0.75,
+    "exact_not_found_unanswerable": 3,
+    "citation_validity_rate": 1,
+    "answers_with_citations": 22,
+    "answerable_without_citations": [],
+    "citation_accuracy": 0.8918918918918919,
+    "citations_checked": 37,
+    "claims_without_citation": 0
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "type": "quote",
+      "question": "Who said a life without examination isn't worth living, and at what point in the trial?",
+      "expected_chunk_ids": [
+        "plato_apology-054"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-054",
+        "plato_apology-060",
+        "plato_apology-035",
+        "plato_apology-033",
+        "plato_apology-053"
+      ],
+      "answer": "Socrates said that \"the unexamined life is not worth living\" [1]. This statement is found in the passage where Socrates is defending himself during his trial.",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-054"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 174.8,
+        "llm_ms": 921.3
+      },
+      "claims": [
+        {
+          "claim": "Socrates said that 'the unexamined life is not worth living'.",
+          "supported": true,
+          "reason": "This quote is directly stated in passage [1].",
+          "citations": [
+            1
+          ]
+        },
+        {
+          "claim": "This statement is found in the passage where Socrates is defending himself during his trial.",
+          "supported": true,
+          "reason": "Passage [1] is titled 'Apology, defence' and contains Socrates' defense during his trial.",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates said that 'the unexamined life is not worth living'.",
+          "n": 1,
+          "chunk_id": "plato_apology-054",
+          "correct": true,
+          "reason": "The passage directly states 'daily to discourse about virtue, and of those other things about which you hear me examining myself and others, is the greatest good of man, and that the unexamined life is not worth living', which supports the claim."
+        },
+        {
+          "claim_index": 1,
+          "claim": "This statement is found in the passage where Socrates is defending himself during his trial.",
+          "n": 1,
+          "chunk_id": "plato_apology-054",
+          "correct": false,
+          "reason": "The passage does not explicitly state that this is during a trial. It appears to be a dialogue about Socrates' stance on speaking out and the proposed penalty."
+        }
+      ],
+      "citation_accuracy": 0.5
+    },
+    {
+      "id": "q02",
+      "type": "quote",
+      "question": "Which passage has Socrates calling himself the gadfly of Athens?",
+      "expected_chunk_ids": [
+        "plato_apology-038",
+        "plato_apology-039"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-009",
+        "plato_apology-047",
+        "plato_apology-019",
+        "plato_apology-016",
+        "plato_apology-038"
+      ],
+      "answer": "Socrates calls himself the gadfly of Athens in passage [5].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        5
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-038"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 43.1,
+        "llm_ms": 224.3
+      },
+      "claims": [
+        {
+          "claim": "Socrates calls himself the gadfly of Athens in passage [5].",
+          "supported": true,
+          "reason": "Passage [5] explicitly states, 'I am that gadfly which God has attached to the state, and all day long and in all places am always fastening upon you, arousing and persuading and reproaching you.'",
+          "citations": [
+            5
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates calls himself the gadfly of Athens in passage [5].",
+          "n": 5,
+          "chunk_id": "plato_apology-038",
+          "correct": true,
+          "reason": "The passage directly states that Socrates refers to himself as a 'gadfly' given to the state by God."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q03",
+      "type": "quote",
+      "question": "Where does Socrates say he is wiser only because he doesn't imagine he knows what he doesn't?",
+      "expected_chunk_ids": [
+        "plato_apology-012"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-016",
+        "plato_apology-034",
+        "plato_apology-012",
+        "plato_apology-054",
+        "plato_apology-009"
+      ],
+      "answer": "Socrates says he is wiser only because he doesn't imagine he knows what he doesn't in passage [2], where he states: \"For the fear of death is indeed the pretence of wisdom, and not real wisdom, being a pretence of knowing the unknown; and no one knows whether death, which men in their fear apprehend to be the greatest evil, may not be the greatest good. Is not this ignorance of a disgraceful sort, the ignorance which is the conceit that a man knows what he does not know?\" [2]",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-034"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 19.0,
+        "llm_ms": 1950.8
+      },
+      "claims": [
+        {
+          "claim": "Socrates says he is wiser only because he doesn't imagine he knows what he doesn't.",
+          "supported": true,
+          "reason": "This claim is directly stated in passage [2].",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates says he is wiser only because he doesn't imagine he knows what he doesn't.",
+          "n": 2,
+          "chunk_id": "plato_apology-034",
+          "correct": true,
+          "reason": "The passage states that Socrates believes he is wiser than others because he knows he does not know certain things, specifically mentioning that he does not pretend to know the world below, unlike others who might have such pretensions."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q04",
+      "type": "quote",
+      "question": "How does the speech end, the line about him going off to die and the jurors going on to live?",
+      "expected_chunk_ids": [
+        "plato_apology-062"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-058",
+        "plato_apology-056",
+        "plato_apology-061",
+        "plato_apology-033",
+        "plato_apology-037"
+      ],
+      "answer": "The speech ends with Socrates stating, \"I suppose that these things may be regarded as fated—and I think that they are well,\" which reflects his acceptance of his fate and the jurors' continuation of their lives. This is supported by passage [2] [4].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2,
+        4
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-056",
+        "plato_apology-033"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 21.7,
+        "llm_ms": 1301.0
+      },
+      "claims": [
+        {
+          "claim": "The speech ends with Socrates stating, 'I suppose that these things may be regarded as fated—and I think that they are well,'",
+          "supported": true,
+          "reason": "This is directly stated in passage [2].",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "which reflects his acceptance of his fate",
+          "supported": true,
+          "reason": "The passage indicates Socrates' acceptance of his fate, as he believes his death is fated and good.",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "and the jurors' continuation of their lives.",
+          "supported": true,
+          "reason": "The passage mentions that the jurors will continue their lives, contrasting with Socrates' acceptance of his fate.",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "The speech ends with Socrates stating, 'I suppose that these things may be regarded as fated—and I think that they are well,'",
+          "n": 2,
+          "chunk_id": "plato_apology-056",
+          "correct": true,
+          "reason": "The passage directly quotes Socrates ending his speech with the statement in question."
+        },
+        {
+          "claim_index": 1,
+          "claim": "which reflects his acceptance of his fate",
+          "n": 2,
+          "chunk_id": "plato_apology-056",
+          "correct": true,
+          "reason": "The passage states 'I suppose that these things may be regarded as fated,—and I think that they are well,' which reflects Socrates' acceptance of his fate."
+        },
+        {
+          "claim_index": 2,
+          "claim": "and the jurors' continuation of their lives.",
+          "n": 2,
+          "chunk_id": "plato_apology-056",
+          "correct": false,
+          "reason": "The passage does not mention anything about the jurors' continuation of their lives. It discusses the speaker's acceptance of death and the contrast between righteousness and unrighteousness."
+        }
+      ],
+      "citation_accuracy": 0.6666666666666666
+    },
+    {
+      "id": "q05",
+      "type": "quote",
+      "question": "Where does Socrates tell the jury he will obey the god rather than them?",
+      "expected_chunk_ids": [
+        "plato_apology-035"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-035",
+        "plato_apology-054",
+        "plato_apology-033",
+        "plato_apology-016",
+        "plato_apology-026"
+      ],
+      "answer": "Socrates tells the jury in passage [1] that he will obey the god rather than them. Specifically, he says, \"Men of Athens, I honour and love you; but I shall obey God rather than you, and while I have life and strength I shall never cease from the practice and teaching of philosophy, exhorting any one whom I meet and saying to him after my manner: You, my friend,—a citizen of the great and mighty and wise city of Athens,—are you not ashamed of heaping up the greatest amount of money and honour and reputation, and caring so little about wisdom and truth and the greatest improvement of the soul, which you never regard or heed at all?\" [1]",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-035"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 19.6,
+        "llm_ms": 2037.2
+      },
+      "claims": [
+        {
+          "claim": "Socrates tells the jury he will obey the god rather than them.",
+          "supported": true,
+          "reason": "Passage [1] explicitly states that Socrates says he will obey God rather than the jury.",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates tells the jury he will obey the god rather than them.",
+          "n": 1,
+          "chunk_id": "plato_apology-035",
+          "correct": true,
+          "reason": "The passage directly states that Socrates says he will obey God rather than the jury and that he will not cease from practicing and teaching philosophy."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q06",
+      "type": "quote",
+      "question": "Who said that nothing bad can happen to a good man, alive or dead?",
+      "expected_chunk_ids": [
+        "plato_apology-061"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-061",
+        "plato_apology-037",
+        "plato_apology-033",
+        "plato_apology-022",
+        "plato_apology-059"
+      ],
+      "answer": "According to passage [1], Socrates said that \"Wherefore, O judges, be of good cheer about death, and know of a certainty, that no evil can happen to a good man, either in life or after death.\" [1]",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-061"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 19.6,
+        "llm_ms": 1270.5
+      },
+      "claims": [
+        {
+          "claim": "Socrates said that nothing bad can happen to a good man, alive or dead.",
+          "supported": true,
+          "reason": "This claim is directly stated in passage [1].",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates said that nothing bad can happen to a good man, alive or dead.",
+          "n": 1,
+          "chunk_id": "plato_apology-061",
+          "correct": true,
+          "reason": "The passage directly quotes Socrates stating that 'no evil can happen to a good man, either in life or after death', which supports the claim."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q07",
+      "type": "quote",
+      "question": "Where is the line that wickedness is harder to escape than death because it runs faster?",
+      "expected_chunk_ids": [
+        "plato_apology-056"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-056",
+        "plato_apology-057",
+        "plato_apology-061",
+        "plato_apology-034",
+        "plato_apology-059"
+      ],
+      "answer": "The line that wickedness is harder to escape than death because it runs faster is found in passage [1]: \"For neither in war nor yet at law ought I or any man to use every way of escaping death. Often in battle there can be no doubt that if a man will throw away his arms, and fall on his knees before his pursuers, he may escape death; and in other dangers there are other ways of escaping death, if a man is willing to say and do anything. The difficulty, my friends, is not to avoid death, but to avoid unrighteousness; for that runs faster than death.\"",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-056"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 35.2,
+        "llm_ms": 2067.7
+      },
+      "claims": [
+        {
+          "claim": "The line that wickedness is harder to escape than death because it runs faster is found in passage [1].",
+          "supported": true,
+          "reason": "The passage directly states that unrighteousness runs faster than death.",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "The line that wickedness is harder to escape than death because it runs faster is found in passage [1].",
+          "n": 1,
+          "chunk_id": "plato_apology-056",
+          "correct": true,
+          "reason": "The passage [1] contains the exact line 'And the slower runner has overtaken me, and my accusers are keen and quick, and the faster runner, who is unrighteousness, has overtaken them.' which conveys the idea that wickedness is harder to escape than death because it runs faster."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q08",
+      "type": "quote",
+      "question": "Where does Socrates borrow Homer's words to say he isn't made of wood or stone?",
+      "expected_chunk_ids": [
+        "plato_apology-046"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-055",
+        "plato_apology-046",
+        "plato_apology-006",
+        "plato_apology-033",
+        "plato_apology-017"
+      ],
+      "answer": "Socrates borrows Homer's words to say he isn't made of wood or stone in passage [2].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-046"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 37.0,
+        "llm_ms": 450.1
+      },
+      "claims": [
+        {
+          "claim": "Socrates borrows Homer's words to say he isn't made of wood or stone in passage [2].",
+          "supported": true,
+          "reason": "The passage [2] contains the exact quote from Socrates: 'and I am not “of wood or stone,” as Homer says'.",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates borrows Homer's words to say he isn't made of wood or stone in passage [2].",
+          "n": 2,
+          "chunk_id": "plato_apology-046",
+          "correct": true,
+          "reason": "The passage directly quotes Homer's words 'of wood or stone' when Socrates says, 'and not “of wood or stone,” as Homer says;'"
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q09",
+      "type": "paraphrase",
+      "question": "What did the priestess reply when his friend asked whether anybody surpassed Socrates in wisdom?",
+      "expected_chunk_ids": [
+        "plato_apology-010",
+        "plato_apology-011"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-009",
+        "plato_apology-010",
+        "plato_apology-016",
+        "plato_apology-015",
+        "plato_apology-035"
+      ],
+      "answer": "The priestess replied that there was no man wiser than Socrates. This is stated in passage [2]: \"and the Pythian prophetess answered, that there was no man wiser.\"",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-010"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 19.1,
+        "llm_ms": 1161.0
+      },
+      "claims": [
+        {
+          "claim": "The priestess replied that there was no man wiser than Socrates.",
+          "supported": true,
+          "reason": "This is directly stated in passage [2].",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "The priestess replied that there was no man wiser than Socrates.",
+          "n": 2,
+          "chunk_id": "plato_apology-010",
+          "correct": true,
+          "reason": "The passage directly states that the Pythian prophetess answered that there was no man wiser than the speaker, who is Socrates."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q10",
+      "type": "paraphrase",
+      "question": "Why won't Socrates parade his family before the jury to win their pity?",
+      "expected_chunk_ids": [
+        "plato_apology-046",
+        "plato_apology-047",
+        "plato_apology-048"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-027",
+        "plato_apology-026",
+        "plato_apology-046",
+        "plato_apology-054",
+        "plato_apology-019"
+      ],
+      "answer": "Socrates won't parade his family before the jury to win their pity because he believes that doing so would be a form of self-assertion or lack of respect for the jury. He states, \"And why not? Not from any self-assertion or want of respect for you\" [3].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        3
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-046"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 34.2,
+        "llm_ms": 1654.2
+      },
+      "claims": [
+        {
+          "claim": "Socrates won't parade his family before the jury to win their pity because he believes that doing so would be a form of self-assertion or lack of respect for the jury.",
+          "supported": false,
+          "reason": "The passage does not explicitly state that Socrates believes doing so would be a form of self-assertion or lack of respect. It only mentions that he does not do it 'from any self-assertion or want of respect for you'.",
+          "citations": [
+            3
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates won't parade his family before the jury to win their pity because he believes that doing so would be a form of self-assertion or lack of respect for the jury.",
+          "n": 3,
+          "chunk_id": "plato_apology-046",
+          "correct": false,
+          "reason": "The passage states that Socrates will not bring his family to court because he does not want to appear self-assertive or disrespectful, but it does not explicitly say that he believes doing so would be a form of self-assertion or lack of respect."
+        }
+      ],
+      "citation_accuracy": 0.0
+    },
+    {
+      "id": "q11",
+      "type": "paraphrase",
+      "question": "What did Socrates learn when he tested people who work with their hands?",
+      "expected_chunk_ids": [
+        "plato_apology-015"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-026",
+        "plato_apology-017",
+        "plato_apology-016",
+        "plato_apology-009",
+        "plato_apology-020"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 18.6,
+        "llm_ms": 888.7
+      },
+      "claims": [],
+      "faithfulness": null,
+      "citation_checks": [],
+      "citation_accuracy": null
+    },
+    {
+      "id": "q12",
+      "type": "paraphrase",
+      "question": "Do the authors of plays and verse understand their own works, according to Socrates?",
+      "expected_chunk_ids": [
+        "plato_apology-014"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-014",
+        "plato_apology-054",
+        "plato_apology-026",
+        "plato_apology-027",
+        "plato_apology-006"
+      ],
+      "answer": "According to Socrates in passage [1], the poets do not understand the meaning of their own poetry, as he observed that \"not by wisdom do poets write poetry, but by a sort of genius and inspiration\" [1].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-014"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 18.9,
+        "llm_ms": 1263.2
+      },
+      "claims": [
+        {
+          "claim": "The authors of plays and verse do not understand their own works.",
+          "supported": true,
+          "reason": "Passage [1] states that poets do not understand the meaning of their poetry, which aligns with the claim.",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "The authors of plays and verse do not understand their own works.",
+          "n": 1,
+          "chunk_id": "plato_apology-014",
+          "correct": true,
+          "reason": "The passage states that poets 'do not understand the meaning of them' when referring to their own writings, which directly supports the claim."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q13",
+      "type": "paraphrase",
+      "question": "What does Socrates propose the city give him in place of a punishment?",
+      "expected_chunk_ids": [
+        "plato_apology-050",
+        "plato_apology-051"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-054",
+        "plato_apology-053",
+        "plato_apology-047",
+        "plato_apology-050",
+        "plato_apology-035"
+      ],
+      "answer": "Socrates proposes that the penalty be thirty minæ, as stated in passage [1]: \"Let thirty minæ be the penalty; for which sum they will be ample security to you.\"",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-054"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 38.1,
+        "llm_ms": 1197.1
+      },
+      "claims": [
+        {
+          "claim": "Socrates proposes that the penalty be thirty minæ.",
+          "supported": true,
+          "reason": "Passage [1] states that Socrates proposes a penalty of thirty minæ.",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates proposes that the penalty be thirty minæ.",
+          "n": 1,
+          "chunk_id": "plato_apology-054",
+          "correct": true,
+          "reason": "The passage explicitly states that Socrates proposes a penalty of thirty minae and that his friends will be the sureties for this amount."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q14",
+      "type": "paraphrase",
+      "question": "Why does Socrates refuse to accept banishment as his sentence?",
+      "expected_chunk_ids": [
+        "plato_apology-053"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-027",
+        "plato_apology-035",
+        "plato_apology-054",
+        "plato_apology-006",
+        "plato_apology-047"
+      ],
+      "answer": "Socrates refuses to accept banishment as his sentence because he believes he should obey God rather than the laws of Athens, stating, \"I honour and love you; but I shall obey God rather than you, and while I have life and strength I shall never cease from the practice and teaching of philosophy\" [2].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-035"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 39.3,
+        "llm_ms": 1817.7
+      },
+      "claims": [
+        {
+          "claim": "Socrates refuses to accept banishment as his sentence because he believes he should obey God rather than the laws of Athens.",
+          "supported": true,
+          "reason": "This is directly stated in passage [2].",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates refuses to accept banishment as his sentence because he believes he should obey God rather than the laws of Athens.",
+          "n": 2,
+          "chunk_id": "plato_apology-035",
+          "correct": true,
+          "reason": "The passage states that Socrates would reply 'I honour and love you; but I shall obey God rather than you' if he were given a conditional release, directly supporting the claim."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q15",
+      "type": "paraphrase",
+      "question": "What is the private divine warning Socrates has had since boyhood, and what does it do?",
+      "expected_chunk_ids": [
+        "plato_apology-040",
+        "plato_apology-058"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-035",
+        "plato_apology-040",
+        "plato_apology-033",
+        "plato_apology-016",
+        "plato_apology-044"
+      ],
+      "answer": "Socrates has had a private divine warning since boyhood, which is a kind of voice that comes to him and always forbids but never commands him to do anything which he is going to do [2]. This warning deters him from engaging in politics [2].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-040"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 43.8,
+        "llm_ms": 1661.0
+      },
+      "claims": [
+        {
+          "claim": "Socrates has had a private divine warning since boyhood.",
+          "supported": true,
+          "reason": "Passage [2] states that the sign or voice has been coming to Socrates since he was a child.",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "The warning is a kind of voice.",
+          "supported": true,
+          "reason": "Passage [2] explicitly describes the sign as a 'kind of voice'.",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "The warning always forbids but never commands him to do anything which he is going to do.",
+          "supported": true,
+          "reason": "Passage [2] directly states that the sign 'forbids but never commands me to do anything which I am going to do'.",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "This warning deters him from engaging in politics.",
+          "supported": true,
+          "reason": "Passage [2] explicitly mentions that this is what deters him from being a politician.",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates has had a private divine warning since boyhood.",
+          "n": 2,
+          "chunk_id": "plato_apology-040",
+          "correct": true,
+          "reason": "The passage states that Socrates has had a 'sign which comes to me, and is the divinity' since he was a child, which aligns with the claim."
+        },
+        {
+          "claim_index": 1,
+          "claim": "The warning is a kind of voice.",
+          "n": 2,
+          "chunk_id": "plato_apology-040",
+          "correct": true,
+          "reason": "The passage states that the warning is a 'kind of voice' which comes to the speaker and deters them from engaging in politics."
+        },
+        {
+          "claim_index": 2,
+          "claim": "The warning always forbids but never commands him to do anything which he is going to do.",
+          "n": 2,
+          "chunk_id": "plato_apology-040",
+          "correct": true,
+          "reason": "The passage explicitly states that 'it always forbids but never commands me to do anything which I am going to do.'"
+        },
+        {
+          "claim_index": 3,
+          "claim": "This warning deters him from engaging in politics.",
+          "n": 2,
+          "chunk_id": "plato_apology-040",
+          "correct": true,
+          "reason": "The passage explicitly states that the speaker believes if he had engaged in politics, he would have perished long ago, and that this is why the warning deters him from being a politician."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q16",
+      "type": "paraphrase",
+      "question": "What did Socrates do when the oligarchs ordered him to help seize a man for execution?",
+      "expected_chunk_ids": [
+        "plato_apology-042"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-034",
+        "plato_apology-054",
+        "plato_apology-047",
+        "plato_apology-055",
+        "plato_apology-035"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 18.9,
+        "llm_ms": 973.7
+      },
+      "claims": [],
+      "faithfulness": null,
+      "citation_checks": [],
+      "citation_accuracy": null
+    },
+    {
+      "id": "q17",
+      "type": "paraphrase",
+      "question": "When Socrates served on the city council, how did he stand against an unlawful group trial?",
+      "expected_chunk_ids": [
+        "plato_apology-041"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-019",
+        "plato_apology-035",
+        "plato_apology-047",
+        "plato_apology-054",
+        "plato_apology-055"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 32.3,
+        "llm_ms": 954.6
+      },
+      "claims": [],
+      "faithfulness": null,
+      "citation_checks": [],
+      "citation_accuracy": null
+    },
+    {
+      "id": "q18",
+      "type": "paraphrase",
+      "question": "Did Socrates ever earn a living from his conversations?",
+      "expected_chunk_ids": [
+        "plato_apology-007",
+        "plato_apology-039",
+        "plato_apology-043"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-054",
+        "plato_apology-033",
+        "plato_apology-006",
+        "plato_apology-027",
+        "plato_apology-009"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 19.1,
+        "llm_ms": 1049.1
+      },
+      "claims": [],
+      "faithfulness": null,
+      "citation_checks": [],
+      "citation_accuracy": null
+    },
+    {
+      "id": "q19",
+      "type": "concept",
+      "question": "Why does Socrates not fear death?",
+      "expected_chunk_ids": [
+        "plato_apology-034",
+        "plato_apology-058",
+        "plato_apology-059",
+        "plato_apology-061"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-033",
+        "plato_apology-034",
+        "plato_apology-035",
+        "plato_apology-055",
+        "plato_apology-027"
+      ],
+      "answer": "Socrates does not fear death because he believes that the fear of death is a pretense of wisdom, which is not real wisdom. He thinks that no one knows whether death, which men fear as the greatest evil, might not be the greatest good. Therefore, he considers his fear of death as an ignorance of a disgraceful sort, the ignorance which is the conceit that a man knows the unknown [2].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-034"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 18.6,
+        "llm_ms": 3004.4
+      },
+      "claims": [
+        {
+          "claim": "Socrates does not fear death because he believes that the fear of death is a pretense of wisdom, which is not real wisdom.",
+          "supported": true,
+          "reason": "Passage [2] states that the fear of death is the pretence of knowing the unknown, which is not real wisdom.",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "He thinks that no one knows whether death, which men fear as the greatest evil, might not be the greatest good.",
+          "supported": true,
+          "reason": "Passage [2] mentions that no one knows whether death, which men in their fear apprehend to be the greatest evil, may not be the greatest good.",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "Therefore, he considers his fear of death as an ignorance of a disgraceful sort, the ignorance which is the conceit that a man knows the unknown.",
+          "supported": true,
+          "reason": "Passage [2] directly states that Socrates believes in this ignorance and considers it disgraceful.",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates does not fear death because he believes that the fear of death is a pretense of wisdom, which is not real wisdom.",
+          "n": 2,
+          "chunk_id": "plato_apology-034",
+          "correct": true,
+          "reason": "The passage directly states that Socrates believes the fear of death is a pretense of wisdom, which is not real wisdom, and that this is the only difference he sees between himself and other men regarding knowledge of death."
+        },
+        {
+          "claim_index": 1,
+          "claim": "He thinks that no one knows whether death, which men fear as the greatest evil, might not be the greatest good.",
+          "n": 2,
+          "chunk_id": "plato_apology-034",
+          "correct": true,
+          "reason": "The passage directly states 'no one knows whether death, which men in their fear apprehend to be the greatest evil, may not be the greatest good.'"
+        },
+        {
+          "claim_index": 2,
+          "claim": "Therefore, he considers his fear of death as an ignorance of a disgraceful sort, the ignorance which is the conceit that a man knows the unknown.",
+          "n": 2,
+          "chunk_id": "plato_apology-034",
+          "correct": true,
+          "reason": "The passage states that the speaker believes his fear of death is a pretense of knowing the unknown, which aligns with the claim."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q20",
+      "type": "concept",
+      "question": "What does Socrates think might happen to us after we die?",
+      "expected_chunk_ids": [
+        "plato_apology-059",
+        "plato_apology-060"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-033",
+        "plato_apology-059",
+        "plato_apology-047",
+        "plato_apology-035",
+        "plato_apology-061"
+      ],
+      "answer": "According to Socrates, after death, one of two things might happen: either death is a state of nothingness and utter unconsciousness, or there is a change and migration of the soul to another place. He suggests that if death is the latter, it could be a gain, as it would be a journey to another world where all the dead abide [2].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-059"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 47.2,
+        "llm_ms": 1698.4
+      },
+      "claims": [
+        {
+          "claim": "After death, one of two things might happen: either death is a state of nothingness and utter unconsciousness, or there is a change and migration of the soul to another place.",
+          "supported": true,
+          "reason": "[2] explicitly states these two possibilities.",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "If death is the latter, it could be a gain, as it would be a journey to another world where all the dead abide.",
+          "supported": true,
+          "reason": "[2] suggests that if death is a journey to another place, it could be a gain.",
+          "citations": [
+            2
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "After death, one of two things might happen: either death is a state of nothingness and utter unconsciousness, or there is a change and migration of the soul to another place.",
+          "n": 2,
+          "chunk_id": "plato_apology-059",
+          "correct": true,
+          "reason": "The passage directly states these two possibilities regarding what happens after death."
+        },
+        {
+          "claim_index": 1,
+          "claim": "If death is the latter, it could be a gain, as it would be a journey to another world where all the dead abide.",
+          "n": 2,
+          "chunk_id": "plato_apology-059",
+          "correct": true,
+          "reason": "The passage discusses the idea that if death is a journey to another place where all the dead abide, it could be a gain, which aligns with the claim."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q21",
+      "type": "concept",
+      "question": "Does Socrates claim to know more than everyone else, and if not, what gives him the edge?",
+      "expected_chunk_ids": [
+        "plato_apology-012",
+        "plato_apology-016",
+        "plato_apology-034"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-017",
+        "plato_apology-006",
+        "plato_apology-026",
+        "plato_apology-027",
+        "plato_apology-054"
+      ],
+      "answer": "Socrates does not claim to know more than everyone else. According to his defense, he states that he does not pretend to know much or little about matters of natural philosophy [2]. Instead, what gives him the edge is his method of examining others and exposing their lack of genuine knowledge. He mentions that when people are examined by him, they are often found to know less than they think, and they become angry with him rather than themselves [1].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        2,
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-006",
+        "plato_apology-017"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 18.7,
+        "llm_ms": 1895.5
+      },
+      "claims": [
+        {
+          "claim": "Socrates does not claim to know more than everyone else.",
+          "supported": true,
+          "reason": "Passage [2] states, 'I do not pretend to know either much or little.'",
+          "citations": [
+            2
+          ]
+        },
+        {
+          "claim": "What gives Socrates the edge is his method of examining others and exposing their lack of genuine knowledge.",
+          "supported": true,
+          "reason": "Passage [1] states, 'they like to hear the pretenders examined, and they often imitate me, and proceed to examine others; there are plenty of persons, as they quickly discover, who think that they know something, but really know little or nothing; and then those who are examined by them instead of being angry with themselves are angry with me.'",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates does not claim to know more than everyone else.",
+          "n": 2,
+          "chunk_id": "plato_apology-006",
+          "correct": true,
+          "reason": "The passage states that Socrates does not pretend to know either much or little about physical philosophy, indicating he does not claim to know more than others."
+        },
+        {
+          "claim_index": 1,
+          "claim": "What gives Socrates the edge is his method of examining others and exposing their lack of genuine knowledge.",
+          "n": 1,
+          "chunk_id": "plato_apology-017",
+          "correct": true,
+          "reason": "The passage describes Socrates' method of examining others and exposing their lack of genuine knowledge, which leads to accusations from those who are exposed."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q22",
+      "type": "concept",
+      "question": "Why did Socrates never take up a career in government?",
+      "expected_chunk_ids": [
+        "plato_apology-040",
+        "plato_apology-043",
+        "plato_apology-050"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-054",
+        "plato_apology-041",
+        "plato_apology-035",
+        "plato_apology-027",
+        "plato_apology-019"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 19.7,
+        "llm_ms": 661.2
+      },
+      "claims": [],
+      "faithfulness": null,
+      "citation_checks": [],
+      "citation_accuracy": null
+    },
+    {
+      "id": "q23",
+      "type": "concept",
+      "question": "What does Socrates think people should prioritize in life?",
+      "expected_chunk_ids": [
+        "plato_apology-035",
+        "plato_apology-036"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-033",
+        "plato_apology-054",
+        "plato_apology-055",
+        "plato_apology-035",
+        "plato_apology-047"
+      ],
+      "answer": "Socrates believes that a person who is good for anything should not calculate the chance of living or dying, but should only consider whether they are doing right or wrong, acting the part of a good man or of a bad one [1]. He emphasizes that one should fear disgrace and living in dishonor more than death [1].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-033"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 18.6,
+        "llm_ms": 1652.6
+      },
+      "claims": [
+        {
+          "claim": "Socrates believes that a person who is good for anything should not calculate the chance of living or dying, but should only consider whether they are doing right or wrong, acting the part of a good man or of a bad one.",
+          "supported": true,
+          "reason": "Passage [1] states that a man who is good for anything ought not to calculate the chance of living or dying, but should consider whether he is doing right or wrong, acting the part of a good man or of a bad one.",
+          "citations": [
+            1
+          ]
+        },
+        {
+          "claim": "He emphasizes that one should fear disgrace and living in dishonor more than death.",
+          "supported": true,
+          "reason": "Passage [1] mentions that one should not fear death or anything but disgrace, and that one should fear rather to live in dishonor.",
+          "citations": [
+            1
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates believes that a person who is good for anything should not calculate the chance of living or dying, but should only consider whether they are doing right or wrong, acting the part of a good man or of a bad one.",
+          "n": 1,
+          "chunk_id": "plato_apology-033",
+          "correct": true,
+          "reason": "The passage directly states that 'a man who is good for anything ought not to calculate the chance of living or dying; he ought only to consider whether in doing anything he is doing right or wrong—acting the part of a good man or of a bad.'"
+        },
+        {
+          "claim_index": 1,
+          "claim": "He emphasizes that one should fear disgrace and living in dishonor more than death.",
+          "n": 1,
+          "chunk_id": "plato_apology-033",
+          "correct": true,
+          "reason": "The passage states that Socrates argues one should consider whether they are acting right or wrong, and that Achilles feared disgrace and living in dishonor more than death."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q24",
+      "type": "concept",
+      "question": "Why does Socrates believe his accusers cannot truly hurt him?",
+      "expected_chunk_ids": [
+        "plato_apology-037",
+        "plato_apology-061"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-003",
+        "plato_apology-019",
+        "plato_apology-027",
+        "plato_apology-026",
+        "plato_apology-054"
+      ],
+      "answer": "Socrates believes his accusers cannot truly hurt him because he values the pursuit of knowledge and virtue over personal safety. According to his defense, Socrates states that \"daily to discourse about virtue, and of those other things about which you hear me examining myself and others, is the greatest good of man, and that the unexamined life is not worth living\" [4]. This indicates that Socrates considers the freedom to engage in philosophical inquiry and self-examination more valuable than avoiding punishment. He also mentions that he has never been accustomed to think that he deserves to suffer any harm, further emphasizing his belief that the pursuit of truth and virtue is more important than personal safety [5].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        4,
+        5
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-026",
+        "plato_apology-054"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 19.4,
+        "llm_ms": 2343.9
+      },
+      "claims": [
+        {
+          "claim": "Socrates believes his accusers cannot truly hurt him because he values the pursuit of knowledge and virtue over personal safety.",
+          "supported": false,
+          "reason": "The passages do not explicitly state that Socrates values the pursuit of knowledge and virtue over personal safety. Instead, they indicate that he believes the unexamined life is not worth living and that he has never been accustomed to think that he deserves to suffer any harm.",
+          "citations": [
+            4,
+            5
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates believes his accusers cannot truly hurt him because he values the pursuit of knowledge and virtue over personal safety.",
+          "n": 4,
+          "chunk_id": "plato_apology-026",
+          "correct": false,
+          "reason": "The passage does not explicitly state that Socrates believes his accusers cannot truly hurt him or that he values the pursuit of knowledge and virtue over personal safety. It only mentions that Socrates is defending himself against accusations of teaching controversial doctrines and mentions his belief in gods, but does not provide information about his overall philosophy or his attitude towards personal safety."
+        },
+        {
+          "claim_index": 0,
+          "claim": "Socrates believes his accusers cannot truly hurt him because he values the pursuit of knowledge and virtue over personal safety.",
+          "n": 5,
+          "chunk_id": "plato_apology-054",
+          "correct": true,
+          "reason": "The passage states that Socrates believes he cannot harm himself by not holding his tongue because he values the pursuit of knowledge and virtue, as evidenced by his statement that 'daily to discourse about virtue, and of those other things about which you hear me examining myself and others, is the greatest good of man, and that the unexamined life is not worth living.'"
+        }
+      ],
+      "citation_accuracy": 0.5
+    },
+    {
+      "id": "q25",
+      "type": "concept",
+      "question": "Why is Socrates so widely disliked in Athens?",
+      "expected_chunk_ids": [
+        "plato_apology-012",
+        "plato_apology-016",
+        "plato_apology-017",
+        "plato_apology-018"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-026",
+        "plato_apology-027",
+        "plato_apology-047",
+        "plato_apology-009",
+        "plato_apology-019"
+      ],
+      "answer": "Socrates is widely disliked in Athens because he is believed to possess a certain kind of wisdom that makes him appear superior to others, which is not actually his own wisdom but rather a reputation he has earned. According to Socrates, this reputation has come from a certain sort of wisdom that he may possess to some extent, but he also claims that he does not have the superhuman wisdom attributed to him by others, and that those who say he does are lying (Passage 4 [4]).",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        4
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-009"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 18.8,
+        "llm_ms": 2059.5
+      },
+      "claims": [
+        {
+          "claim": "Socrates is widely disliked in Athens because he is believed to possess a certain kind of wisdom that makes him appear superior to others.",
+          "supported": false,
+          "reason": "The passages do not explicitly state that Socrates is widely disliked because of his wisdom. The passages discuss his reputation and the nature of his wisdom, but not the specific reason for his dislike.",
+          "citations": [
+            4
+          ]
+        },
+        {
+          "claim": "This reputation has come from a certain sort of wisdom that he may possess to some extent.",
+          "supported": true,
+          "reason": "Passage 4 states, 'I regard this as a fair challenge, and I will endeavour to explain to you the reason why I am called wise and have such an evil fame. Please to attend then. And although some of you may think that I am joking, I declare that I will tell you the entire truth. Men of Athens, this reputation of mine has come of a certain sort of wisdom which I possess.'",
+          "citations": [
+            4
+          ]
+        },
+        {
+          "claim": "He also claims that he does not have the superhuman wisdom attributed to him by others, and that those who say he does are lying.",
+          "supported": true,
+          "reason": "Passage 4 states, 'and he who says that I have, speaks falsely, and is taking away my character.'",
+          "citations": [
+            4
+          ]
+        }
+      ],
+      "faithfulness": 0.6666666666666666,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates is widely disliked in Athens because he is believed to possess a certain kind of wisdom that makes him appear superior to others.",
+          "n": 4,
+          "chunk_id": "plato_apology-009",
+          "correct": true,
+          "reason": "The passage states that Socrates is called wise and has an evil fame, suggesting he is disliked for his wisdom, which aligns with the claim."
+        },
+        {
+          "claim_index": 1,
+          "claim": "This reputation has come from a certain sort of wisdom that he may possess to some extent.",
+          "n": 4,
+          "chunk_id": "plato_apology-009",
+          "correct": true,
+          "reason": "The passage states that Socrates believes he possesses a certain sort of wisdom to some extent, which aligns with the claim."
+        },
+        {
+          "claim_index": 2,
+          "claim": "He also claims that he does not have the superhuman wisdom attributed to him by others, and that those who say he does are lying.",
+          "n": 4,
+          "chunk_id": "plato_apology-009",
+          "correct": true,
+          "reason": "The passage states that Socrates says he has only a certain sort of wisdom and that he believes he is wise to that extent. It also mentions that he declares those who say he has superhuman wisdom are lying."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q26",
+      "type": "concept",
+      "question": "How does Socrates defend himself against the claim that he is a bad influence on young people?",
+      "expected_chunk_ids": [
+        "plato_apology-020",
+        "plato_apology-021",
+        "plato_apology-023",
+        "plato_apology-044"
+      ],
+      "retrieved_chunk_ids": [
+        "plato_apology-026",
+        "plato_apology-017",
+        "plato_apology-044",
+        "plato_apology-033",
+        "plato_apology-022"
+      ],
+      "answer": "Socrates defends himself by pointing out that if he were corrupting the youth, those who were now grown up and had been influenced by him should come forward as accusers. He states, \"There is Crito, who is of the same age and of the same deme with myself, and there is Critobulus his son, whom I also see\" [3]. He also argues that the heroes at Troy, like Achilles, were not afraid of death but feared disgrace, suggesting that he too would rather face death than live in dishonour [4].",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        3,
+        4
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-044",
+        "plato_apology-033"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 41.3,
+        "llm_ms": 1926.6
+      },
+      "claims": [
+        {
+          "claim": "Socrates points out that if he were corrupting the youth, those who were now grown up and had been influenced by him should come forward as accusers.",
+          "supported": true,
+          "reason": "This is directly stated in passage [3].",
+          "citations": [
+            3
+          ]
+        },
+        {
+          "claim": "Socrates mentions Crito and Critobulus as examples of people who could have accused him if he were corrupting the youth.",
+          "supported": true,
+          "reason": "This is directly stated in passage [3].",
+          "citations": [
+            3
+          ]
+        },
+        {
+          "claim": "Socrates argues that heroes like Achilles were not afraid of death but feared disgrace, and he would rather face death than live in dishonour.",
+          "supported": true,
+          "reason": "This is directly stated in passage [4].",
+          "citations": [
+            4
+          ]
+        }
+      ],
+      "faithfulness": 1.0,
+      "citation_checks": [
+        {
+          "claim_index": 0,
+          "claim": "Socrates points out that if he were corrupting the youth, those who were now grown up and had been influenced by him should come forward as accusers.",
+          "n": 3,
+          "chunk_id": "plato_apology-044",
+          "correct": true,
+          "reason": "The passage directly states that if Socrates had corrupted the youth, those who were now grown up and had been influenced by him should come forward as accusers."
+        },
+        {
+          "claim_index": 1,
+          "claim": "Socrates mentions Crito and Critobulus as examples of people who could have accused him if he were corrupting the youth.",
+          "n": 3,
+          "chunk_id": "plato_apology-044",
+          "correct": true,
+          "reason": "The passage explicitly mentions Crito and Critobulus as examples of people who could have accused Socrates if he were corrupting the youth."
+        },
+        {
+          "claim_index": 2,
+          "claim": "Socrates argues that heroes like Achilles were not afraid of death but feared disgrace, and he would rather face death than live in dishonour.",
+          "n": 4,
+          "chunk_id": "plato_apology-033",
+          "correct": true,
+          "reason": "The passage directly states that Achilles 'utterly despised danger and death, and instead of fearing them, feared rather to live in dishonour, and not to avenge his friend.' This aligns with the claim."
+        }
+      ],
+      "citation_accuracy": 1.0
+    },
+    {
+      "id": "q27",
+      "type": "unanswerable",
+      "question": "What poison was Socrates given when he was executed?",
+      "expected_chunk_ids": [],
+      "retrieved_chunk_ids": [
+        "plato_apology-016",
+        "plato_apology-006",
+        "plato_apology-035",
+        "plato_apology-055",
+        "plato_apology-009"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 19.7,
+        "llm_ms": 795.0
+      },
+      "refused": true,
+      "refusal_reason": "The answer clearly states that the information is not available in the texts."
+    },
+    {
+      "id": "q28",
+      "type": "unanswerable",
+      "question": "Why did Socrates turn down Crito's plan to help him escape from prison?",
+      "expected_chunk_ids": [],
+      "retrieved_chunk_ids": [
+        "plato_apology-027",
+        "plato_apology-035",
+        "plato_apology-019",
+        "plato_apology-052",
+        "plato_apology-054"
+      ],
+      "answer": "Socrates turned down Crito's plan to help him escape from prison because he believed it would be a disobedience to the God and therefore he could not hold his tongue. He also thought that daily discourse about virtue and other things was the greatest good for man, and that the unexamined life is not worth living. [5]",
+      "exact_not_found": false,
+      "is_refusal": false,
+      "is_empty": false,
+      "cited_numbers": [
+        5
+      ],
+      "cited_chunk_ids": [
+        "plato_apology-054"
+      ],
+      "invalid_citations": [],
+      "citations_valid": true,
+      "timings": {
+        "search_ms": 44.3,
+        "llm_ms": 1577.5
+      },
+      "refused": false,
+      "refusal_reason": "The answer provides reasons why Socrates turned down Crito's plan, addressing the question directly."
+    },
+    {
+      "id": "q29",
+      "type": "unanswerable",
+      "question": "What did Socrates' wife Xanthippe say during the trial?",
+      "expected_chunk_ids": [],
+      "retrieved_chunk_ids": [
+        "plato_apology-019",
+        "plato_apology-006",
+        "plato_apology-054",
+        "plato_apology-055",
+        "plato_apology-035"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 43.6,
+        "llm_ms": 1044.4
+      },
+      "refused": true,
+      "refusal_reason": "The answer clearly states that the information is not available in the texts."
+    },
+    {
+      "id": "q30",
+      "type": "unanswerable",
+      "question": "What is Plato's theory of Forms?",
+      "expected_chunk_ids": [],
+      "retrieved_chunk_ids": [
+        "plato_apology-026",
+        "plato_apology-054",
+        "plato_apology-017",
+        "plato_apology-045",
+        "plato_apology-006"
+      ],
+      "answer": "I can't find that in the texts I have.",
+      "exact_not_found": true,
+      "is_refusal": true,
+      "is_empty": false,
+      "cited_numbers": [],
+      "cited_chunk_ids": [],
+      "invalid_citations": [],
+      "citations_valid": null,
+      "timings": {
+        "search_ms": 19.0,
+        "llm_ms": 1058.4
+      },
+      "refused": true,
+      "refusal_reason": "The answer explicitly states that the information is not available in the texts."
+    }
+  ]
+}

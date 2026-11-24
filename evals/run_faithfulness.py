@@ -9,7 +9,8 @@ Runs every golden-set question through the same pipeline as POST /ask (search + 
   supports the claim; citation accuracy = correct citations / citations.
 Prints a summary, saves full results to evals/results/faithfulness_<retrieval>_<date>.json, and
 writes evals/results/judge_review_<retrieval>_<date>.md with 5 random citation verdicts for a person
-to check. --retrieval picks the search: hybrid (the /ask default) or vector.
+to check. --retrieval picks the search: hybrid (the /ask default) or vector; --label adds a suffix
+to the file names (faithfulness_<retrieval>-<label>_<date>.json).
 
 Caveat: the judge is the same model that wrote the answers, so it may go easy on its own mistakes.
 """
@@ -138,11 +139,6 @@ def is_refusal(answer: str) -> bool:
     return " ".join(CITATION.sub(" ", answer).split()) == NOT_FOUND
 
 
-def is_empty(answer: str) -> bool:
-    """Nothing but citation markers, e.g. an answer of just "[1]"."""
-    return not CITATION.sub(" ", answer).strip()
-
-
 def check_citations(answer: str, hits: list[SearchHit]) -> dict:
     """Map each cited [n] to the n-th retrieved chunk; numbers with no such passage are invalid."""
     cited = cited_numbers(answer)
@@ -189,14 +185,15 @@ def evaluate(
         "answer": result.answer,
         "exact_not_found": result.answer.strip() == NOT_FOUND,
         "is_refusal": is_refusal(result.answer),
-        "is_empty": is_empty(result.answer),
+        # answer_question turns a citation-only reply into NOT_FOUND, so it also counts as a refusal.
+        "is_empty": result.empty_answer,
         **check_citations(result.answer, result.hits),
         "timings": result.timings.model_dump(),
     }
     if entry["type"] == "unanswerable":
         verdict = judge.refusal(entry["question"], result.answer)
         record.update(refused=verdict["refused"], refusal_reason=verdict["reason"])
-    elif record["is_refusal"] or record["is_empty"]:
+    elif record["is_refusal"]:
         # A refusal or an empty answer makes no claims: nothing to score, so no faithfulness score.
         record.update(claims=[], faithfulness=None, citation_checks=[], citation_accuracy=None)
     else:
@@ -219,7 +216,11 @@ def rate(values: list[bool]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--retrieval", choices=RETRIEVERS, default="hybrid")
-    retrieval = parser.parse_args().retrieval
+    parser.add_argument("--label", default="",
+                        help="suffix for the results file names, so same-day runs don't overwrite")
+    args = parser.parse_args()
+    retrieval = args.retrieval
+    name = f"{retrieval}-{args.label}" if args.label else retrieval
 
     entries = [json.loads(line) for line in GOLDEN_SET.open(encoding="utf-8") if line.strip()]
     embedder, llm, judge = Embedder.load(), OllamaLLM(), Judge()
@@ -235,6 +236,7 @@ def main() -> None:
     with_citations = [r for r in records if r["citations_valid"] is not None]
     refused_answerable = [r["id"] for r in answerable if r["is_refusal"]]
     empty_answerable = [r["id"] for r in answerable if r["is_empty"]]
+    empty_all = [r["id"] for r in records if r["is_empty"]]
     uncited_answerable = [r["id"] for r in answerable
                           if not r["is_refusal"] and not r["cited_numbers"]]
     citation_checks = [c | {"id": r["id"]} for r in scored for c in r["citation_checks"]]
@@ -251,6 +253,7 @@ def main() -> None:
         "answers_scored": len(scored),
         "answerable_refused": refused_answerable,
         "answerable_empty": empty_answerable,
+        "empty_answers": len(empty_all),
         "refusal_rate_unanswerable": mean(r["refused"] for r in unanswerable),
         "exact_not_found_unanswerable": sum(r["exact_not_found"] for r in unanswerable),
         "citation_validity_rate": mean(r["citations_valid"] for r in with_citations) if with_citations else None,
@@ -266,7 +269,9 @@ def main() -> None:
           f"judge {judge.model} at temperature 0\n")
     print(f"Answer rate            {len(scored)}/{len(answerable)} = {summary['answer_rate']:.3f}   "
           f"(answerable questions actually answered; refused: "
-          f"{', '.join(refused_answerable) or 'none'}; empty: {', '.join(empty_answerable) or 'none'})")
+          f"{', '.join(refused_answerable) or 'none'})")
+    print(f"Empty answers          {len(empty_all)}   (citation markers only, counted as refusals: "
+          f"{', '.join(empty_all) or 'none'})")
     print(f"Mean faithfulness      {summary['mean_faithfulness']:.3f}   "
           f"(claims supported by the retrieved passages, over the {len(scored)} answered)")
     for t in TYPES:
@@ -297,7 +302,7 @@ def main() -> None:
                 print(f"    UNSUPPORTED: {c['claim']}\n      judge: {c['reason']}")
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    out = RESULTS_DIR / f"faithfulness_{retrieval}_{date.today().isoformat()}.json"
+    out = RESULTS_DIR / f"faithfulness_{name}_{date.today().isoformat()}.json"
     out.write_text(
         json.dumps({
             "run_at": datetime.now().isoformat(timespec="seconds"),
@@ -305,6 +310,7 @@ def main() -> None:
             "judge_model": judge.model,
             "judge_temperature": 0,
             "retrieval": retrieval,
+            "label": name,
             "golden_set": GOLDEN_SET.relative_to(ROOT).as_posix(),
             "summary": summary,
             "questions": records,
@@ -314,7 +320,7 @@ def main() -> None:
     )
     print(f"\nSaved to {out.relative_to(ROOT).as_posix()}")
 
-    review = RESULTS_DIR / f"judge_review_{retrieval}_{date.today().isoformat()}.md"
+    review = RESULTS_DIR / f"judge_review_{name}_{date.today().isoformat()}.md"
     review.write_text(judge_review(citation_checks, records, out.name), encoding="utf-8", newline="\n")
     print(f"Wrote {review.relative_to(ROOT).as_posix()} for a hand check of the judge")
 
