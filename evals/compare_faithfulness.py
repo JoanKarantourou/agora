@@ -43,7 +43,8 @@ def main() -> None:
     b, a = before["summary"], after["summary"]
     n_answerable = sum(q["type"] != "unanswerable" for q in before["questions"])
 
-    print(f"{'':<24}{before['label']:<12}{after['label']:<12}")
+    w = max(12, len(before["label"]) + 2, len(after["label"]) + 2)  # column width
+    print(f"{'':<26}{before['label']:<{w}}{after['label']:<{w}}")
     rows = [
         ("answer rate", "answer_rate"),
         ("mean faithfulness", "mean_faithfulness"),
@@ -52,21 +53,21 @@ def main() -> None:
         ("refusal rate (traps)", "refusal_rate_unanswerable"),
     ]
     for name, key in rows:
-        print(f"{name:<24}{fmt(b[key]):<12}{fmt(a[key]):<12}")
+        print(f"{name:<26}{fmt(b[key]):<{w}}{fmt(a[key]):<{w}}")
     for t in ["quote", "paraphrase", "concept"]:
-        print(f"  faithfulness {t:<10}{fmt(b['faithfulness_by_type'][t]):<12}"
-              f"{fmt(a['faithfulness_by_type'][t]):<12}")
-    print(f"{'answers scored':<24}{b['answers_scored']}/{n_answerable:<9}{a['answers_scored']}/{n_answerable}")
+        print(f"  faithfulness {t:<11}{fmt(b['faithfulness_by_type'][t]):<{w}}"
+              f"{fmt(a['faithfulness_by_type'][t]):<{w}}")
+    print(f"{'answers scored':<26}{str(b['answers_scored']) + '/' + str(n_answerable):<{w}}{a['answers_scored']}/{n_answerable}")
     empties = [sum(q["is_empty"] for q in d["questions"]) for d in (before, after)]
-    print(f"{'empty answers':<24}{empties[0]:<12}{empties[1]:<12}")
-    print(f"{'citations checked':<24}{b['citations_checked']:<12}{a['citations_checked']:<12}")
+    print(f"{'empty answers':<26}{empties[0]:<{w}}{empties[1]:<{w}}")
+    print(f"{'citations checked':<26}{b['citations_checked']:<{w}}{a['citations_checked']:<{w}}")
 
     print("\nTrap questions (unanswerable; should refuse):")
     for qid, q in before["by_id"].items():
         if q["type"] != "unanswerable":
             continue
         qa = after["by_id"][qid]
-        print(f"  {qid}  {before['label']}: {trap_verdict(q):<24} {after['label']}: {trap_verdict(qa)}")
+        print(f"  {qid}  {before['label']}: {trap_verdict(q):<26} {after['label']}: {trap_verdict(qa)}")
         if not qa["refused"]:
             print(f"      {after['label']} answer: {qa['answer']}")
 

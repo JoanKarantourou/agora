@@ -24,6 +24,7 @@ def test_prompt_numbers_and_labels_passages_and_states_the_rules() -> None:
         "Answer ONLY from the numbered passages provided. Never use outside knowledge.",
         "Answer in full sentences that say what the passage says. Never reply with only a passage number,",
         "Cite every claim with its passage number in square brackets, placed at the end of the sentence",
+        "If the passages don't describe the specific event, reason or detail the question asks about,",
         f'If the passages don\'t contain the answer, reply exactly: "{NOT_FOUND}"',
         "Be concise.",
     ]:

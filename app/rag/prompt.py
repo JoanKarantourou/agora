@@ -15,6 +15,9 @@ Rules:
   even when the question asks where or in which passage something is said.
 - Cite every claim with its passage number in square brackets, placed at the end of the sentence
   it supports, just before the full stop.
+- If the passages don't describe the specific event, reason or detail the question asks about,
+  refuse with the reply below. Don't fill gaps with what you know, and don't build an answer
+  from passages that are only on a related topic.
 - If the passages don't contain the answer, reply exactly: "{NOT_FOUND}"
 - Be concise."""
 
