@@ -18,7 +18,9 @@ from app.search import SearchHit, search_chunks
 
 RERANK_MODEL = "BAAI/bge-reranker-base"
 POOL_PER_SEARCH = 20  # candidates taken from each of vector and keyword search
-MAX_LENGTH = 512  # tokens per (question, passage) pair; the longest chunk is ~300 words
+# Tokens per (question, passage) pair. Measured on 2026-11-19 with the golden questions: the
+# longest pair is 416 tokens (XLM-R tokenizer, shared by bge-reranker-base and v2-m3).
+MAX_LENGTH = 512
 
 
 class ScoresPairs(Protocol):
@@ -26,17 +28,18 @@ class ScoresPairs(Protocol):
 
 
 class Reranker:
-    def __init__(self, model: ScoresPairs) -> None:
+    def __init__(self, model: ScoresPairs, name: str = "fake") -> None:
         self.model = model
+        self.name = name
 
     @classmethod
-    def load(cls) -> "Reranker":
+    def load(cls, model_name: str = RERANK_MODEL, max_length: int = MAX_LENGTH) -> "Reranker":
         # Imported here so code that never loads the model skips torch's import time.
         import torch
         from sentence_transformers import CrossEncoder
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        return cls(CrossEncoder(RERANK_MODEL, device=device, max_length=MAX_LENGTH))
+        return cls(CrossEncoder(model_name, device=device, max_length=max_length), name=model_name)
 
     def score(self, question: str, passages: list[str]) -> list[float]:
         if not passages:

@@ -60,7 +60,7 @@ def fmt(s: dict) -> str:
 Search = Callable[[str], tuple[list[SearchHit], dict]]
 
 
-def searcher(mode: str) -> Search:
+def searcher(mode: str, reranker_name: str = RERANK_MODEL) -> Search:
     """A function from question to (hits, extra per-question fields for the results file)."""
     if mode == "keyword":
         return lambda question: (keyword_search(question, TOP_K), {})
@@ -68,7 +68,7 @@ def searcher(mode: str) -> Search:
     if mode == "hybrid":
         return lambda question: (hybrid_search(question, TOP_K, embedder), {})
     if mode == "rerank":
-        reranker = Reranker.load()
+        reranker = Reranker.load(reranker_name)
         # One untimed call first, so GPU start-up isn't counted in the timings.
         rerank_search_details("warm-up", TOP_K, embedder, reranker)
 
@@ -98,11 +98,17 @@ def pool_stats(records: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mode", choices=MODES, default="vector")
-    mode = parser.parse_args().mode
+    parser.add_argument("--reranker", default=RERANK_MODEL,
+                        help=f"cross-encoder for --mode rerank (default {RERANK_MODEL})")
+    args = parser.parse_args()
+    mode, reranker_name = args.mode, args.reranker
+    # A non-default reranker gets its own label and file, so runs of different models don't collide.
+    variant = "" if mode != "rerank" or reranker_name == RERANK_MODEL else reranker_name.split("/")[-1]
+    label = f"{mode}-{variant}" if variant else mode
 
     entries = [json.loads(line) for line in GOLDEN_SET.open(encoding="utf-8") if line.strip()]
     scored = [e for e in entries if e["type"] != "unanswerable"]
-    search = searcher(mode)
+    search = searcher(mode, reranker_name)
 
     records = []
     for e in scored:
@@ -129,7 +135,7 @@ def main() -> None:
     misses = [r for r in records if not r["hit_at_5"]]
     pool = pool_stats(records) if mode == "rerank" else None
 
-    print(f"Retrieval ({mode}), top {TOP_K}, {len(records)} questions "
+    print(f"Retrieval ({label}), top {TOP_K}, {len(records)} questions "
           f"({len(entries) - len(scored)} unanswerable skipped)\n")
     print(f"Overall      {fmt(overall)}")
     for t in TYPES:
@@ -151,16 +157,17 @@ def main() -> None:
         print(f"    returned: {', '.join(r['returned_chunk_ids'])}")
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    out = RESULTS_DIR / f"retrieval_{mode}_{date.today().isoformat()}.json"
+    out = RESULTS_DIR / f"retrieval_{label}_{date.today().isoformat()}.json"
     out.write_text(
         json.dumps({
             "run_at": datetime.now().isoformat(timespec="seconds"),
             "mode": mode,
+            "label": label,
             "model": {
                 "vector": MODEL_NAME,
                 "keyword": "BM25Okapi (rank_bm25)",
                 "hybrid": f"RRF(k={RRF_K}) of {MODEL_NAME} and BM25Okapi, top {CANDIDATES} each",
-                "rerank": f"{RERANK_MODEL} over top {POOL_PER_SEARCH} {MODEL_NAME} "
+                "rerank": f"{reranker_name} over top {POOL_PER_SEARCH} {MODEL_NAME} "
                           f"+ top {POOL_PER_SEARCH} BM25Okapi",
             }[mode],
             "top_k": TOP_K,

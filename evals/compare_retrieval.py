@@ -17,7 +17,7 @@ WIDTH = 26
 
 def load(path: str) -> dict:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    data["label"] = data.get("mode", Path(path).stem)
+    data["label"] = data.get("label") or data.get("mode") or Path(path).stem
     data["hits"] = {q["id"] for q in data["questions"] if q["hit_at_5"]}
     data["by_id"] = {q["id"]: q for q in data["questions"]}
     return data
