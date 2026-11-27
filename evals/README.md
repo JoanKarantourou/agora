@@ -6,3 +6,13 @@ Types: `quote` (8) asks for a famous line worded loosely; `paraphrase` (10) stat
 The labels refer to the chunk ids currently in the database; if the chunker changes and the ids shift, re-check them.
 Run retrieval scoring with `uv run python evals/run_retrieval.py [--mode vector|keyword|hybrid|rerank]` (needs Postgres with embedded chunks); results go to `evals/results/retrieval_<mode>_<date>.json`, and `evals/compare_retrieval.py A.json B.json [C.json ...]` compares runs.
 Run faithfulness scoring with `uv run python evals/run_faithfulness.py [--retrieval hybrid|vector] [--label NAME]` (needs Postgres and Ollama; the local model judges its own answers; hybrid, the `/ask` default, unless told otherwise); results go to `evals/results/faithfulness_<retrieval>_<date>.json`, and `evals/compare_faithfulness.py BEFORE.json AFTER.json` compares two runs. The Phase 5 baseline, `faithfulness_2026-11-19.json`, used vector retrieval.
+
+## Latency
+
+Measure how long `/ask/stream` takes on the real, running server, stage by stage. Start the server first (`uv run uvicorn app.main:app`, with Postgres and Ollama up), then run:
+
+```
+uv run python evals/run_latency.py --label NAME [--url http://127.0.0.1:8000]
+```
+
+It sends one warm-up question, recorded as `cold` and left out of the stats, then every golden-set question one at a time, and reads the timings from each `done` event. For `first_token_ms`, `total_ms`, `search_ms`, every stage timing and the two token counts, it prints p50, p95 and max. Nulls are skipped and counted. Percentiles interpolate linearly, like numpy's default. With 30 questions, p95 sits between the two slowest, so treat it as rough. Raw per-question timings and the summary go to `evals/results/latency_<label>_<date>.json`. Each record also has `client_total_ms`, the time seen from the client including HTTP overhead.
