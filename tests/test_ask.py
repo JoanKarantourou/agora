@@ -8,6 +8,9 @@ import app.main as main
 from app.rag.prompt import NOT_FOUND, build_messages
 from app.search import SearchHit
 
+STAGE_FIELDS = {"embed_ms", "vector_ms", "keyword_ms", "fuse_ms",
+                "load_ms", "prompt_eval_ms", "prompt_tokens", "gen_ms", "gen_tokens"}
+
 HITS = [
     SearchHit(chunk_id="a-001", author="Plato", work="Apology", part="penalty",
               similarity=0.61, text="The unexamined life is not worth living."),
@@ -102,7 +105,9 @@ def test_ask_sends_the_grounded_prompt_and_returns_numbered_sources(client) -> N
         {"n": 2, "work": "Apology", "section": "final",
          "text": "Death is either a dreamless sleep or a journey.", "score": 0.55},
     ]
-    assert set(body["timings"]) == {"search_ms", "llm_ms"}
+    assert set(body["timings"]) == {"search_ms", "llm_ms"} | STAGE_FIELDS
+    # The fake search and LLM report no stages, so those stay unknown.
+    assert all(body["timings"][name] is None for name in STAGE_FIELDS)
 
 
 def test_ask_stream_sends_sources_then_tokens_then_done(client) -> None:
@@ -124,8 +129,9 @@ def test_ask_stream_sends_sources_then_tokens_then_done(client) -> None:
     ]
     assert [data for _, data in events[1:4]] == TOKENS
     done = events[-1][1]
-    assert set(done) == {"search_ms", "first_token_ms", "total_ms"}
+    assert set(done) == {"search_ms", "first_token_ms", "total_ms"} | STAGE_FIELDS
     assert done["search_ms"] <= done["first_token_ms"] <= done["total_ms"]
+    assert all(done[name] is None for name in STAGE_FIELDS)
 
 
 def test_ask_stream_without_passages_says_not_found_and_skips_the_llm(

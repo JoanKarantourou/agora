@@ -8,6 +8,7 @@ SearchHit.similarity holds the RRF score.
 from app.embeddings import Embedder
 from app.keyword_search import keyword_search
 from app.search import SearchHit, search_chunks
+from app.timing import stage
 
 RRF_K = 60  # the usual RRF constant: damps the gap between rank 1 and the ranks below it
 CANDIDATES = 20  # how many results to take from each search before merging
@@ -33,6 +34,8 @@ def rrf_merge(ranked_lists: list[list[SearchHit]], k: int) -> list[SearchHit]:
 
 def hybrid_search(question: str, k: int, embedder: Embedder) -> list[SearchHit]:
     """The k best chunks after fusing the top CANDIDATES from vector and keyword search."""
-    vector = search_chunks(question, CANDIDATES, embedder)
-    keyword = keyword_search(question, CANDIDATES)
-    return rrf_merge([vector, keyword], k)
+    vector = search_chunks(question, CANDIDATES, embedder)  # records embed_ms and vector_ms
+    with stage("keyword_ms"):
+        keyword = keyword_search(question, CANDIDATES)
+    with stage("fuse_ms"):
+        return rrf_merge([vector, keyword], k)

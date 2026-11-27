@@ -2,11 +2,26 @@
 
 from collections.abc import AsyncIterator
 
-from ollama import AsyncClient, Client
+from ollama import AsyncClient, ChatResponse, Client
 
 from app.config import get_ollama_keep_alive, get_ollama_model, get_ollama_url
+from app.timing import ns_to_ms, record
 
 TEMPERATURE = 0.1  # low: stick to the passages rather than improvise
+
+
+def record_stats(response: ChatResponse) -> None:
+    """Record the stats Ollama sends with the final response (durations in ns, converted to ms).
+
+    Any of them can be missing from a response; that is passed on as None, never guessed.
+    """
+    record(
+        load_ms=ns_to_ms(response.load_duration),
+        prompt_eval_ms=ns_to_ms(response.prompt_eval_duration),
+        prompt_tokens=response.prompt_eval_count,
+        gen_ms=ns_to_ms(response.eval_duration),
+        gen_tokens=response.eval_count,
+    )
 
 
 class OllamaLLM:
@@ -28,6 +43,7 @@ class OllamaLLM:
             options={"temperature": TEMPERATURE},
             keep_alive=self.keep_alive,
         )
+        record_stats(response)
         return response.message.content
 
     async def stream(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
@@ -42,3 +58,5 @@ class OllamaLLM:
         async for part in parts:
             if part.message.content:
                 yield part.message.content
+            if part.done:  # only the last part carries the stats
+                record_stats(part)

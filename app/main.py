@@ -18,6 +18,7 @@ from app.rag.citations import is_citations_only
 from app.rag.llm import OllamaLLM
 from app.rag.prompt import NOT_FOUND, build_messages
 from app.search import SearchHit, search_chunks
+from app.timing import Stages, collect, elapsed_ms
 
 ASK_PASSAGES = 5
 log = logging.getLogger(__name__)
@@ -65,19 +66,41 @@ class Source(BaseModel):
     score: float
 
 
-class Timings(BaseModel):
+class StageTimings(BaseModel):
+    """The pieces of a request, in ms unless named *_tokens. None when unknown: the stage didn't
+    run (no passages, so no LLM call), the search or LLM doesn't report it (fakes in tests,
+    vector-only search has no keyword_ms or fuse_ms), or Ollama left that stat out.
+    """
+
+    embed_ms: float | None = None  # embedding the question
+    vector_ms: float | None = None  # the pgvector query
+    keyword_ms: float | None = None  # the BM25 search
+    fuse_ms: float | None = None  # the RRF merge
+    # From the stats Ollama sends with its final response.
+    load_ms: float | None = None  # loading the model (near 0 when it is already loaded)
+    prompt_eval_ms: float | None = None
+    prompt_tokens: int | None = None
+    gen_ms: float | None = None
+    gen_tokens: int | None = None
+
+
+class Timings(StageTimings):
     search_ms: float
     llm_ms: float
+
+
+class StreamTimings(StageTimings):
+    """The "done" event of /ask/stream."""
+
+    search_ms: float
+    first_token_ms: float | None
+    total_ms: float
 
 
 class AskResponse(BaseModel):
     answer: str
     sources: list[Source]
     timings: Timings
-
-
-def elapsed_ms(start: float) -> float:
-    return round((time.perf_counter() - start) * 1000, 1)
 
 
 def to_sources(hits: list[SearchHit]) -> list[Source]:
@@ -123,14 +146,15 @@ def answer_question(
     search defaults to hybrid_search; pass search_chunks for vector-only retrieval.
     """
     search = search or hybrid_search  # looked up per call, so tests can patch hybrid_search
-    start = time.perf_counter()
-    hits = search(question, ASK_PASSAGES, embedder)
-    search_ms = elapsed_ms(start)
+    with collect() as stages:
+        start = time.perf_counter()
+        hits = search(question, ASK_PASSAGES, embedder)
+        search_ms = elapsed_ms(start)
 
-    start = time.perf_counter()
-    # With nothing to ground an answer in, skip the LLM rather than let it answer from memory.
-    answer = llm.chat(build_messages(question, hits)) if hits else NOT_FOUND
-    llm_ms = elapsed_ms(start) if hits else 0.0
+        start = time.perf_counter()
+        # With nothing to ground an answer in, skip the LLM rather than let it answer from memory.
+        answer = llm.chat(build_messages(question, hits)) if hits else NOT_FOUND
+        llm_ms = elapsed_ms(start) if hits else 0.0
 
     # An answer of just "[1]" says nothing a reader can check, so it counts as a refusal.
     empty_answer = is_citations_only(answer)
@@ -139,7 +163,7 @@ def answer_question(
         answer = NOT_FOUND
 
     return Answered(hits=hits, answer=answer, empty_answer=empty_answer,
-                    timings=Timings(search_ms=search_ms, llm_ms=llm_ms))
+                    timings=Timings(search_ms=search_ms, llm_ms=llm_ms, **stages))
 
 
 @app.post("/ask")
@@ -163,14 +187,17 @@ async def ask_stream(
     Every data field is JSON, so a token is a quoted string and may contain newlines.
     """
     start = time.perf_counter()
-    # Search is blocking (embedding + psycopg), so it runs in a worker thread.
-    hits = await run_in_threadpool(hybrid_search, body.question, ASK_PASSAGES, embedder)
+    stages: Stages = {}
+    # Search is blocking (embedding + psycopg), so it runs in a worker thread, collecting there.
+    hits = await run_in_threadpool(search_collecting, stages, body.question, embedder)
     search_ms = elapsed_ms(start)
     yield ServerSentEvent(event="sources", data=[s.model_dump() for s in to_sources(hits)])
 
     first_token_ms = None
     if hits:
-        async for token in llm.stream(build_messages(body.question, hits)):
+        # Each token is yielded straight out to the client, so the stats are gathered per part
+        # rather than with collect() held open across the yields.
+        async for token in stream_collecting(llm, stages, build_messages(body.question, hits)):
             if first_token_ms is None:
                 first_token_ms = elapsed_ms(start)
             yield ServerSentEvent(event="token", data=token)
@@ -179,7 +206,35 @@ async def ask_stream(
         first_token_ms = elapsed_ms(start)
         yield ServerSentEvent(event="token", data=NOT_FOUND)
 
-    yield ServerSentEvent(
-        event="done",
-        data={"search_ms": search_ms, "first_token_ms": first_token_ms, "total_ms": elapsed_ms(start)},
-    )
+    timings = StreamTimings(search_ms=search_ms, first_token_ms=first_token_ms,
+                            total_ms=elapsed_ms(start), **stages)
+    yield ServerSentEvent(event="done", data=timings.model_dump())
+
+
+def search_collecting(stages: Stages, question: str, embedder: Embedder) -> list[SearchHit]:
+    """hybrid_search, adding its stage timings to stages."""
+    with collect() as recorded:
+        hits = hybrid_search(question, ASK_PASSAGES, embedder)
+    stages.update(recorded)
+    return hits
+
+
+async def stream_collecting(
+    llm: ChatsWithLLM, stages: Stages, messages: list[dict[str, str]]
+) -> AsyncIterator[str]:
+    """llm.stream, adding the stats it records to stages.
+
+    collect() is only open while the LLM produces the next part, never while the caller holds
+    a token, so the ContextVar is always set and reset in the same step.
+    """
+    parts = llm.stream(messages).__aiter__()
+    while True:
+        with collect() as recorded:
+            try:
+                token = await parts.__anext__()
+            except StopAsyncIteration:
+                token = None
+        stages.update(recorded)
+        if token is None:
+            return
+        yield token
