@@ -12,6 +12,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from opentelemetry import trace
 from pydantic import BaseModel, Field
 
+from app.config import get_warmup_enabled
 from app.embeddings import Embedder
 from app.hybrid_search import hybrid_search
 from app.keyword_search import get_keyword_index
@@ -21,6 +22,7 @@ from app.rag.prompt import NOT_FOUND, build_messages
 from app.search import SearchHit, search_chunks
 from app.timing import Stage, Stages, collect, elapsed_ms, stage
 from app.tracing import setup_tracing
+from app.warmup import warm_up
 
 ASK_PASSAGES = 5
 log = logging.getLogger(__name__)
@@ -42,6 +44,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.llm = OllamaLLM()
     # Build the BM25 index now, so the first /ask doesn't pay for it.
     get_keyword_index()
+    if get_warmup_enabled():
+        warm_up(app.state.embedder, app.state.llm)
     yield
 
 

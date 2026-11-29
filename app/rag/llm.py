@@ -46,6 +46,12 @@ class OllamaLLM:
         record_stats(response)
         return response.message.content
 
+    def warm_up(self) -> None:
+        """Load the model now, with our keep_alive, by generating at most one token."""
+        self.client.generate(
+            model=self.model, prompt="Hi", options={"num_predict": 1}, keep_alive=self.keep_alive
+        )
+
     async def stream(self, messages: list[dict[str, str]]) -> AsyncIterator[str]:
         """The answer's text pieces as Ollama produces them."""
         parts = await self.async_client.chat(
