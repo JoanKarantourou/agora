@@ -24,6 +24,11 @@ def get_ollama_keep_alive() -> str:
     return os.environ.get("OLLAMA_KEEP_ALIVE", "30m")
 
 
+def get_tracing_enabled() -> bool:
+    """Whether to export OpenTelemetry traces (off unless TRACING_ENABLED is true, 1 or yes)."""
+    return os.environ.get("TRACING_ENABLED", "").strip().lower() in {"1", "true", "yes"}
+
+
 def get_database_url() -> str:
     url = os.environ.get("DATABASE_URL")
     if not url:

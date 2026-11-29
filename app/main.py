@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
+from opentelemetry import trace
 from pydantic import BaseModel, Field
 
 from app.embeddings import Embedder
@@ -18,7 +19,8 @@ from app.rag.citations import is_citations_only
 from app.rag.llm import OllamaLLM
 from app.rag.prompt import NOT_FOUND, build_messages
 from app.search import SearchHit, search_chunks
-from app.timing import Stages, collect, elapsed_ms
+from app.timing import Stage, Stages, collect, elapsed_ms, stage
+from app.tracing import setup_tracing
 
 ASK_PASSAGES = 5
 log = logging.getLogger(__name__)
@@ -44,6 +46,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Agora", lifespan=lifespan)
+setup_tracing(app)  # a no-op unless TRACING_ENABLED is set
 
 
 def get_embedder(request: Request) -> Embedder:
@@ -146,15 +149,16 @@ def answer_question(
     search defaults to hybrid_search; pass search_chunks for vector-only retrieval.
     """
     search = search or hybrid_search  # looked up per call, so tests can patch hybrid_search
-    with collect() as stages:
-        start = time.perf_counter()
-        hits = search(question, ASK_PASSAGES, embedder)
-        search_ms = elapsed_ms(start)
+    with collect() as stages:  # search_ms and llm_ms are stages too, each timed once
+        with stage("search_ms"):
+            hits = search(question, ASK_PASSAGES, embedder)
 
-        start = time.perf_counter()
-        # With nothing to ground an answer in, skip the LLM rather than let it answer from memory.
-        answer = llm.chat(build_messages(question, hits)) if hits else NOT_FOUND
-        llm_ms = elapsed_ms(start) if hits else 0.0
+        if hits:
+            with stage("llm_ms"):
+                answer = llm.chat(build_messages(question, hits))
+        else:
+            # With nothing to ground an answer in, skip the LLM rather than let it answer from memory.
+            answer, stages["llm_ms"] = NOT_FOUND, 0.0
 
     # An answer of just "[1]" says nothing a reader can check, so it counts as a refusal.
     empty_answer = is_citations_only(answer)
@@ -163,7 +167,7 @@ def answer_question(
         answer = NOT_FOUND
 
     return Answered(hits=hits, answer=answer, empty_answer=empty_answer,
-                    timings=Timings(search_ms=search_ms, llm_ms=llm_ms, **stages))
+                    timings=Timings(**stages))
 
 
 @app.post("/ask")
@@ -189,18 +193,26 @@ async def ask_stream(
     start = time.perf_counter()
     stages: Stages = {}
     # Search is blocking (embedding + psycopg), so it runs in a worker thread, collecting there.
-    hits = await run_in_threadpool(search_collecting, stages, body.question, embedder)
-    search_ms = elapsed_ms(start)
+    # The span is current only across this await, never across a yield.
+    with stage("search_ms") as searched:
+        hits = await run_in_threadpool(search_collecting, stages, body.question, embedder)
+    search_ms = searched.ms
     yield ServerSentEvent(event="sources", data=[s.model_dump() for s in to_sources(hits)])
 
     first_token_ms = None
     if hits:
-        # Each token is yielded straight out to the client, so the stats are gathered per part
-        # rather than with collect() held open across the yields.
-        async for token in stream_collecting(llm, stages, build_messages(body.question, hits)):
-            if first_token_ms is None:
-                first_token_ms = elapsed_ms(start)
-            yield ServerSentEvent(event="token", data=token)
+        # Tokens are yielded out to the client between parts, so the llm span is started and
+        # stopped by hand rather than held open as the current span across the yields.
+        llm_stage = Stage("llm_ms").start()
+        try:
+            async for token in stream_collecting(llm, llm_stage, stages,
+                                                 build_messages(body.question, hits)):
+                if first_token_ms is None:
+                    first_token_ms = elapsed_ms(start)
+                    llm_stage.event("first_token", {"first_token_ms": first_token_ms})
+                yield ServerSentEvent(event="token", data=token)
+        finally:
+            llm_stage.stop()
     else:
         # With nothing to ground an answer in, skip the LLM rather than let it answer from memory.
         first_token_ms = elapsed_ms(start)
@@ -220,16 +232,16 @@ def search_collecting(stages: Stages, question: str, embedder: Embedder) -> list
 
 
 async def stream_collecting(
-    llm: ChatsWithLLM, stages: Stages, messages: list[dict[str, str]]
+    llm: ChatsWithLLM, llm_stage: Stage, stages: Stages, messages: list[dict[str, str]]
 ) -> AsyncIterator[str]:
-    """llm.stream, adding the stats it records to stages.
+    """llm.stream, adding the stats it records to stages and to the llm span's attributes.
 
-    collect() is only open while the LLM produces the next part, never while the caller holds
-    a token, so the ContextVar is always set and reset in the same step.
+    collect() and the llm span are only current while the LLM produces the next part, never
+    while the caller holds a token, so the ContextVars are always set and reset in the same step.
     """
     parts = llm.stream(messages).__aiter__()
     while True:
-        with collect() as recorded:
+        with collect() as recorded, trace.use_span(llm_stage.span, end_on_exit=False):
             try:
                 token = await parts.__anext__()
             except StopAsyncIteration:

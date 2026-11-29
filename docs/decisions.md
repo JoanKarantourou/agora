@@ -34,3 +34,6 @@ Rejected: Claude API for answers (costs money per use).
 
 ## D8: Hosting decided in Phase 10; Docker from day one (2026-10-24)
 Why: containers make hosting a late, cheap choice (self-host or paid).
+
+## D9: Jaeger v2 for traces; SDK clock left alone (2026-11-29)
+Why: v1 (all-in-one) is end-of-life; our spans use perf_counter, and the occasional Windows clock-skew warning on the SDK's request span isn't worth monkeypatching the SDK.

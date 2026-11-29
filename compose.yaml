@@ -14,5 +14,14 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Trace viewer for TRACING_ENABLED=true. Jaeger v2: the image runs all-in-one by default
+  # (jaegertracing/all-in-one is the end-of-life v1). Traces are kept in memory only.
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686" # UI
+      - "127.0.0.1:4318:4318" # OTLP over HTTP
+    restart: unless-stopped
+
 volumes:
   db-data:
