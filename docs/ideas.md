@@ -31,6 +31,9 @@ Rule: nothing here gets built before the core (Phases 0–7) works and is measur
 - Option A: self-host on my PC via a tunnel (e.g. Cloudflare Tunnel). Free, uses my RTX 3070. Offline when the PC is off.
 - Option B: paid host for the app plus a managed Postgres, with the answering model swapped to a hosted API.
 
+## Phase 10 / UX
+- Chat page shows a 'thinking…' indicator from the moment a question is sent until the first token arrives (seen 2026-12-08: a pause with no feedback felt like a crash).
+
 ## Models
 - Local LLM via Ollama (7–8B quantized, fits 8 GB VRAM). Exact model picked in Phase 4.
 - Keep the model behind one interface, so swapping to Claude for comparison is a config change.
