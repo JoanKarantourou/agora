@@ -32,7 +32,8 @@ Rule: nothing here gets built before the core (Phases 0–7) works and is measur
 - Option B: paid host for the app plus a managed Postgres, with the answering model swapped to a hosted API.
 
 ## Phase 10 / UX
-- Chat page shows a 'thinking…' indicator from the moment a question is sent until the first token arrives (seen 2026-12-08: a pause with no feedback felt like a crash).
+- Chat page shows a waiting indicator from the moment a question is sent until the first token arrives (seen 2026-12-08: a pause with no feedback felt like a crash). Instead of a plain 'thinking…', rotate words that fit the app: 'philosophizing…', 'pondering…', 'contemplating…', 'consulting the texts…'.
+- A generic thinker avatar as the face of the whole app. It stands for the model's own role: the go-between who takes the asker's question to the philosophers' texts and brings back what they say, with citations. Not a philosopher itself, so it stays separate from the philosopher profiles (Phase 9) and persona chat (Phase 11). It could also carry the waiting indicator (e.g. a pondering pose).
 
 ## Models
 - Local LLM via Ollama (7–8B quantized, fits 8 GB VRAM). Exact model picked in Phase 4.
