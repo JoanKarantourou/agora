@@ -13,12 +13,14 @@ from opentelemetry import trace
 from pydantic import BaseModel, Field
 
 from app.config import get_warmup_enabled
+from app.dev import router as dev_router
 from app.embeddings import Embedder
 from app.hybrid_search import hybrid_search
 from app.keyword_search import get_keyword_index
 from app.rag.citations import is_citations_only
 from app.rag.llm import OllamaLLM
 from app.rag.prompt import NOT_FOUND, build_messages
+from app.recent import current_trace_id, record_request
 from app.search import SearchHit, search_chunks
 from app.timing import Stage, Stages, collect, elapsed_ms, stage
 from app.tracing import setup_tracing
@@ -51,6 +53,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Agora", lifespan=lifespan)
 setup_tracing(app)  # a no-op unless TRACING_ENABLED is set
+app.include_router(dev_router)
 
 
 def get_embedder(request: Request) -> Embedder:
@@ -180,7 +183,10 @@ def ask(
     embedder: Embedder = Depends(get_embedder),
     llm: ChatsWithLLM = Depends(get_llm),
 ) -> AskResponse:
+    start = time.perf_counter()
     result = answer_question(body.question, embedder, llm)
+    record_request("/ask", body.question, elapsed_ms(start), result.timings.model_dump(),
+                   current_trace_id())
     return AskResponse(answer=result.answer, sources=to_sources(result.hits), timings=result.timings)
 
 
@@ -195,6 +201,7 @@ async def ask_stream(
     Every data field is JSON, so a token is a quoted string and may contain newlines.
     """
     start = time.perf_counter()
+    trace_id = current_trace_id()  # read now, while the request's span is current
     stages: Stages = {}
     # Search is blocking (embedding + psycopg), so it runs in a worker thread, collecting there.
     # The span is current only across this await, never across a yield.
@@ -224,6 +231,7 @@ async def ask_stream(
 
     timings = StreamTimings(search_ms=search_ms, first_token_ms=first_token_ms,
                             total_ms=elapsed_ms(start), **stages)
+    record_request("/ask/stream", body.question, timings.total_ms, timings.model_dump(), trace_id)
     yield ServerSentEvent(event="done", data=timings.model_dump())
 
 

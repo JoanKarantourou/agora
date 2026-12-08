@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agora · dev</title>
+<style>
+  :root {
+    --bg: #fafaf7; --panel: #ffffff; --text: #1d1d1b; --muted: #8a8a85;
+    --border: #e2e1dc; --accent: #2f5d8a; --mine: #e9eff5;
+    /* Bar segments: validated categorical slots 1-3, plus a neutral for the unexplained rest. */
+    --search: #257de0; --prompt: #f47230; --gen: #00b894; --other: #d4d3ce;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --panel: #1f1f1d; --text: #e8e6e1; --muted: #8f8d87;
+      --border: #34332f; --accent: #8db8e3; --mine: #23303d;
+      --search: #338ced; --prompt: #e76624; --gen: #00a888; --other: #4a4945;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  header span { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 14px; }
+  header a { float: right; font-weight: 400; font-size: 14px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+            padding: 14px 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 4px; display: flex; align-items: baseline; gap: 10px; }
+  h2 .note { color: var(--muted); font-weight: 400; font-size: 13px; }
+  h2 button { margin-left: auto; }
+  .empty, .error { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+  .error { color: #c0392b; }
+  button { padding: 4px 12px; font: inherit; font-size: 13px; border: 1px solid var(--border);
+           border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
+
+  /* Benchmarks: one column per run, so runs sit side by side. */
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 12px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  thead th { vertical-align: bottom; border-bottom: 1px solid var(--border); }
+  thead .date { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  tbody tr.metric td { padding-top: 8px; }
+  tbody td.pct { color: var(--muted); font-size: 12px; padding-left: 14px; }
+
+  /* Recent requests */
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted);
+            margin: 6px 0 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+              margin-right: 5px; vertical-align: -1px; }
+  .req { padding: 10px 0; border-top: 1px solid var(--border); }
+  .req:first-of-type { border-top: 0; }
+  .req .q { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .req .meta { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .req .meta b { color: var(--text); font-weight: 600; }
+  .bar { display: flex; gap: 2px; height: 14px; margin: 6px 0 3px; }
+  .bar div { height: 100%; min-width: 2px; }
+  .bar div:first-child { border-radius: 4px 0 0 4px; }
+  .bar div:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+  .bar div:hover { filter: brightness(1.12); }
+  #tip { position: fixed; pointer-events: none; display: none; padding: 4px 8px; font-size: 12px;
+         background: var(--text); color: var(--bg); border-radius: 4px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>Agora <span>developer dashboard</span><a href="/">← chat</a></header>
+<main>
+  <section>
+    <h2>Benchmark runs <span class="note">evals/results/latency_*.json · ms</span></h2>
+    <div id="benchmarks"><p class="empty">Loading…</p></div>
+  </section>
+  <section>
+    <h2>Recent requests <span class="note">last 20 /ask and /ask/stream, newest first · refreshes every 5 s</span>
+      <button id="refresh" type="button">Refresh</button></h2>
+    <div class="legend" id="legend"></div>
+    <div id="recent"><p class="empty">Loading…</p></div>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+// Everything shown is inserted with textContent, never as HTML, so a question can't inject markup.
+
+const FIELDS = [
+  ["first_token_ms", "first token"], ["total_ms", "total"], ["search_ms", "search"],
+  ["prompt_eval_ms", "prompt eval"], ["gen_ms", "generation"],
+];
+const SEGMENTS = [
+  ["search_ms", "search", "var(--search)"],
+  ["prompt_eval_ms", "prompt eval", "var(--prompt)"],
+  ["gen_ms", "generation", "var(--gen)"],
+  ["other_ms", "other (model load, overhead)", "var(--other)"],
+];
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const ms = (v) => (v == null ? "–" : v >= 1000 ? (v / 1000).toFixed(2) + " s" : Math.round(v) + " ms");
+const num = (v) => (v == null ? "–" : v.toLocaleString(undefined, { maximumFractionDigits: 1 }));
+
+async function getJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return response.json();
+}
+
+// --- Benchmarks -----------------------------------------------------------------------------
+
+function renderBenchmarks(runs) {
+  const box = document.getElementById("benchmarks");
+  box.replaceChildren();
+  if (!runs.length) {
+    box.append(el("p", "empty", "No latency runs yet. Run evals/run_latency.py."));
+    return;
+  }
+  const table = el("table");
+  const head = el("tr");
+  head.append(el("th"), el("th"));
+  for (const run of runs) {
+    const th = el("th", null, run.label);
+    th.title = run.file;
+    th.append(el("span", "date", (run.run_at || "").replace("T", " ").slice(0, 16)));
+    head.append(th);
+  }
+  table.appendChild(el("thead")).append(head);
+  const body = table.appendChild(el("tbody"));
+  for (const [field, name] of FIELDS) {
+    for (const p of ["p50", "p95"]) {
+      const row = el("tr", p === "p50" ? "metric" : null);
+      row.append(el("td", null, p === "p50" ? name : ""), el("td", "pct", p));
+      for (const run of runs) row.append(el("td", null, num(run.stats[field][p])));
+      body.append(row);
+    }
+  }
+  // The warm-up question each run sends first: one value per run, not a percentile.
+  for (const [key, name] of [["cold_first_token_ms", "cold first token"],
+                             ["cold_load_ms", "cold model load"]]) {
+    const row = el("tr", "metric");
+    row.append(el("td", null, name), el("td", "pct", "once"));
+    for (const run of runs) row.append(el("td", null, num(run[key])));
+    body.append(row);
+  }
+  const wrap = el("div", "table-wrap");
+  wrap.append(table);
+  box.append(wrap);
+}
+
+// --- Recent requests ------------------------------------------------------------------------
+
+const tip = document.getElementById("tip");
+function showTip(event, text) {
+  tip.textContent = text;
+  tip.style.display = "block";
+  tip.style.left = Math.min(event.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = event.clientY + 14 + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+function renderLegend() {
+  const legend = document.getElementById("legend");
+  for (const [, name, color] of SEGMENTS) {
+    const item = el("span", null, name);
+    const swatch = el("i");
+    swatch.style.background = color;
+    item.prepend(swatch);
+    legend.append(item);
+  }
+}
+
+function renderRecent(requests) {
+  const box = document.getElementById("recent");
+  box.replaceChildren();
+  if (!requests.length) {
+    box.append(el("p", "empty", "No requests since the server started. Ask something on the chat page."));
+    return;
+  }
+  // One scale for every bar, so bar lengths compare across requests.
+  const longest = Math.max(...requests.map((r) => r.total_ms), 1);
+  for (const r of requests) {
+    const known = (r.search_ms || 0) + (r.prompt_eval_ms || 0) + (r.gen_ms || 0);
+    const parts = { ...r, other_ms: Math.max(r.total_ms - known, 0) };
+
+    const item = el("div", "req");
+    item.append(el("div", "q", r.question));
+    item.lastChild.title = r.question;
+
+    const bar = el("div", "bar");
+    bar.style.width = (100 * r.total_ms / longest) + "%";
+    for (const [key, name, color] of SEGMENTS) {
+      const value = parts[key];
+      if (!value) continue;
+      const seg = el("div");
+      seg.style.flex = `${value} 0 0`;
+      seg.style.background = color;
+      const label = `${name}: ${ms(value)} (${Math.round(100 * value / r.total_ms)}%)`;
+      seg.setAttribute("aria-label", label);
+      seg.addEventListener("mousemove", (event) => showTip(event, label));
+      seg.addEventListener("mouseleave", hideTip);
+      bar.append(seg);
+    }
+    item.append(bar);
+
+    const meta = el("div", "meta");
+    meta.append(el("b", null, ms(r.total_ms)));
+    const tokens = r.gen_tokens == null ? "" : ` (${r.gen_tokens} tokens)`;
+    const facts = [
+      `search ${ms(r.search_ms)}`, `prompt eval ${ms(r.prompt_eval_ms)}`,
+      `generation ${ms(r.gen_ms)}${tokens}`,
+    ];
+    if (r.first_token_ms != null) facts.push(`first token ${ms(r.first_token_ms)}`);
+    facts.push(r.endpoint, r.at.replace("T", " "));
+    meta.append(document.createTextNode(" · " + facts.join(" · ")));
+    if (r.trace_url) {
+      meta.append(document.createTextNode(" · "));
+      const link = el("a", null, "trace ↗");
+      link.href = r.trace_url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      meta.append(link);
+    }
+    item.append(meta);
+    box.append(item);
+  }
+}
+
+async function refreshRecent() {
+  try {
+    renderRecent(await getJSON("/dev/api/recent"));
+  } catch (error) {
+    const box = document.getElementById("recent");
+    box.replaceChildren(el("p", "error", `Couldn't load recent requests: ${error.message}`));
+  }
+}
+
+renderLegend();
+getJSON("/dev/api/benchmarks").then(renderBenchmarks).catch((error) => {
+  document.getElementById("benchmarks")
+    .replaceChildren(el("p", "error", `Couldn't load benchmarks: ${error.message}`));
+});
+refreshRecent();
+document.getElementById("refresh").addEventListener("click", refreshRecent);
+setInterval(() => { if (!document.hidden) refreshRecent(); }, 5000);
+</script>
+</body>
+</html>

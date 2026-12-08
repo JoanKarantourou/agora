@@ -29,6 +29,11 @@ def get_tracing_enabled() -> bool:
     return os.environ.get("TRACING_ENABLED", "").strip().lower() in {"1", "true", "yes"}
 
 
+def get_jaeger_ui_url() -> str:
+    """Where the /dev page links traces to (the Jaeger UI from compose.yaml by default)."""
+    return os.environ.get("JAEGER_UI_URL", "http://127.0.0.1:16686").rstrip("/")
+
+
 def get_warmup_enabled() -> bool:
     """Whether startup warms up the embedder and the LLM (on unless WARMUP_ENABLED is false, 0 or no)."""
     return os.environ.get("WARMUP_ENABLED", "").strip().lower() not in {"0", "false", "no"}
